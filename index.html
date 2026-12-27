@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>性別友善角落</title>
+<meta name="claude:search" content="An e-book style reader for a gender-equality resource corner, designed for iPad. A collapsible table of contents on the left opens chapters on the right: workplace facilities, letters and resources for new parents with QR codes, and a book review. Text size can be changed with buttons or a pinch, and photos open full screen for zooming.">
+<meta name="theme-color" content="#f3ece2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="性別友善角落">
+<style>
+:root{color-scheme:light;--bg:#fbf8f3;--side:#f3ece2;--line:#e4d9ca;--ink:#2b2522;--mute:#6f645b;--accent:#c4623e;--gold:#f0c23b;--pink:#d9527a;--pinkbg:#fdeef2;--or:#f07a2c;--pu:#5b3d6b;--fs:18px;--sw:300px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid #1a6dff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#app{position:fixed;inset:0;display:grid;grid-template-columns:var(--sw) 1fr;transition:grid-template-columns .25s ease}
+#app.closed{grid-template-columns:0 1fr}
+#side{background:var(--side);border-right:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)}
+#side .brand{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;font-weight:700;font-size:19px;color:var(--accent);white-space:nowrap}
+#side .brand i{width:10px;height:28px;background:var(--gold);border-radius:3px}
+#toc{flex:1;overflow-y:auto;padding:4px 10px 24px;-webkit-overflow-scrolling:touch;width:var(--sw)}
+#toc ul{list-style:none;margin:0;padding:0}
+#toc ul ul{padding-left:14px;margin-left:12px;border-left:1px solid var(--line)}
+#toc li{margin:1px 0}
+#toc .row{display:flex;align-items:stretch;border-radius:10px}
+#toc .row.on{background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.12)}
+#toc .row.on a{color:var(--accent);font-weight:700}
+#toc a{flex:1;display:block;padding:10px 10px;text-decoration:none;font-size:15.5px;line-height:1.45;border-radius:10px}
+#toc a:active{background:rgba(196,98,62,.1)}
+#toc .top>li>.row a{font-weight:700;font-size:16.5px}
+#toc .tw{width:40px;flex:none;border:0;background:none;cursor:pointer;color:var(--mute);font-size:13px;border-radius:10px}
+#toc .tw::before{content:"▶";display:inline-block;transition:transform .2s}
+#toc li.open>.row .tw::before{transform:rotate(90deg)}
+#toc li:not(.open)>ul{display:none}
+#toc .soon{font-size:12px;color:var(--mute);background:#e9e0d3;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:400;white-space:nowrap}
+#scrim{display:none}
+@media (orientation:portrait),(max-width:900px){
+ #app,#app.closed{grid-template-columns:0 1fr}
+ #side{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(var(--sw),86vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:4px 0 30px rgba(0,0,0,.18)}
+ #app.drawer #side{transform:none}
+ #app.drawer #scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(30,20,10,.35)}
+ #toc{width:auto}
+}
+</style>
+<div id="app">
+<nav id="side" aria-label="目錄"><div class="brand"><i></i>性別友善角落</div><div id="toc"></div></nav>
+<div id="scrim"></div>
+
+<style>
+#mainwrap{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;height:100%}
+#bar{flex:none;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) 8px 12px;background:rgba(251,248,243,.94);border-bottom:1px solid var(--line)}
+#bar button{height:44px;min-width:44px;border:0;background:none;border-radius:10px;cursor:pointer;font-size:17px}
+#bar button:active{background:rgba(0,0,0,.06)}
+#menu svg{width:24px;height:24px}
+#crumb{flex:1;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+#crumb b{color:var(--ink)}
+.zoom{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px}
+.zoom button{font-weight:700}
+#zv{font-size:13px;color:var(--mute);width:44px;text-align:center}
+#main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 90px) 20px}
+.view{max-width:820px;margin:0 auto;font-size:var(--fs);padding-top:28px}
+.view[hidden]{display:none}
+.view h1{font-size:1.75em;line-height:1.25;margin:.2em 0 .5em;letter-spacing:.02em}
+.view h2{font-size:1.3em;line-height:1.35;margin:1.6em 0 .5em}
+.view h3{font-size:1.1em;margin:1.2em 0 .3em}
+.view p{margin:.6em 0}
+.lead{color:var(--mute)}
+.src{font-size:.8em;color:var(--mute);margin-top:2.4em;border-top:1px solid var(--line);padding-top:.8em}
+#ztip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(30,25,20,.8);color:#fff;padding:10px 18px;border-radius:12px;font-size:17px;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none}
+#ztip.on{opacity:1}
+</style>
+<div id="mainwrap">
+<header id="bar">
+ <button id="menu" aria-label="開關目錄" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+ <div id="crumb"></div>
+ <div class="zoom" role="group" aria-label="文字大小"><button id="zm" aria-label="縮小文字">A−</button><span id="zv">100%</span><button id="zp" aria-label="放大文字">A＋</button></div>
+</header>
+<main id="main">
+
+<!-- ===== 首頁 ===== -->
+<style>
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;max-width:1000px}
+.cover{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(90,60,30,.18);background:#f5e6d3}
+.cover img{display:block;width:100%;height:auto}
+.cover a{position:absolute;left:84%;top:90%;width:13%;height:8.5%;border-radius:8px}
+.guide{background:#2b2c2f;color:#fff;border-radius:16px;padding:26px 24px 22px;position:relative;overflow:hidden}
+.guide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--gold)}
+.guide small{color:var(--gold);font-weight:700}
+.guide h1{color:#fff;margin:.2em 0 .8em}
+.guide a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;background:#4a4b4f;border-radius:14px;padding:18px 20px;margin:12px 0;font-size:1.15em;font-weight:700}
+.guide a span{font-size:.75em;font-weight:400;color:#cfcfd2}
+.guide a:active{background:#5a5b5f}
+.guide p{color:#b9b9bd;font-size:.8em;margin-top:1.4em}
+@media (orientation:portrait),(max-width:900px){.home{grid-template-columns:1fr}.cover{max-width:620px;margin:0 auto;width:100%}}
+</style>
+<section class="view home" data-view="home" hidden>
+ <div class="cover"><img src="img/cover.webp" alt="性別友善角落：閱讀（性平文宣與書籍）、留言（我想說…心情記事本）、發呆（沙發坐坐）" width="1300" height="1839"><a href="#guide" aria-label="開始瀏覽"></a></div>
+ <div class="guide" id="guide">
+  <small>資源導覽</small>
+  <h1>性別友善角落</h1>
+  <a href="#resources">性平資源<span>友善空間・新手家長</span></a>
+  <a href="#promo">文宣推廣<span>職場懶人包・共享資源</span></a>
+  <a href="#reading">悅讀性平<span>三本好書導讀</span></a>
+  <p>點左上角 ☰ 打開目錄，或點選方框開始探索。</p>
+ </div>
+</section>
+
+<!-- ===== 群組頁（由目錄自動產生） ===== -->
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:1em}
+.cards a{display:block;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;font-weight:700;line-height:1.45}
+.cards a span{display:block;font-weight:400;font-size:.8em;color:var(--mute);margin-top:4px}
+.cards a:active{background:#f6efe5}
+</style>
+<section class="view" data-view="group" hidden></section>
+
+<!-- ===== 製作中 ===== -->
+<section class="view" data-view="soon" hidden><h1 id="soonT"></h1><p class="lead">這個章節尚未製作。</p></section>
+
+<!-- ===== 本部性平友善空間 ===== -->
+<style>
+.spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:1em}
+.spaces figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.spaces img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in}
+.spaces figcaption{padding:12px 16px 14px}
+.spaces b{display:block;font-size:1.1em}
+.spaces span{color:var(--mute);font-size:.9em}
+@media (max-width:560px){.spaces{grid-template-columns:1fr}}
+</style>
+<section class="view" data-view="space" hidden>
+ <h1>本部性平友善空間</h1>
+ <div class="spaces">
+  <figure><img src="img/sp-nursing.webp" alt="哺集乳室" data-zoom loading="lazy"><figcaption><b>哺集乳室</b><span>地點：7樓出電梯左側空間</span></figcaption></figure>
+  <figure><img src="img/sp-parking.webp" alt="婦幼及無障礙停車位" data-zoom loading="lazy"><figcaption><b>婦幼及無障礙停車位</b><span>地點：地下2樓公告車號位</span></figcaption></figure>
+  <figure><img src="img/sp-toilet.webp" alt="性別友善廁所" data-zoom loading="lazy"><figcaption><b>性別友善廁所</b><span>地點：1、2、5、8樓東側</span></figcaption></figure>
+  <figure><img src="img/sp-corner.webp" alt="性別友善角落" data-zoom loading="lazy"><figcaption><b>性別友善角落</b><span>地點：7樓701會議室前方</span></figcaption></figure>
+ </div>
+</section>
+
+<!-- ===== 給新手家長的資訊 ===== -->
+<style>
+.parents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:1em}
+.parents h3{margin:0 0 .3em;color:var(--pink);font-size:1em}
+.parents a{display:block;text-decoration:none;color:#fff;background:var(--pink);border-radius:14px;padding:18px;margin-bottom:12px;font-weight:700;font-size:1.05em;line-height:1.4}
+.parents .dad a{background:#e5786a}
+.parents a:active{filter:brightness(.92)}
+.wide{display:block;text-decoration:none;background:var(--pinkbg);border:1px solid #f3c6d3;border-radius:14px;padding:18px;font-weight:700;color:#a43059}
+.wide span{display:block;font-weight:400;font-size:.85em;color:var(--mute)}
+</style>
+<section class="view" data-view="parents" hidden>
+ <h1>給新手家長的資訊</h1>
+ <div class="parents">
+  <div><h3>TO 媽媽</h3><a href="#mom-rights">給媽媽的懷孕權益及資源</a><a href="#mom-eap">給新手媽媽的EAP資訊</a></div>
+  <div class="dad"><h3 style="color:#d2604f">TO 爸爸</h3><a href="#dad-rights">給爸爸的懷孕權益及資源</a><a href="#dad-eap">給新手爸爸的EAP資訊</a></div>
+ </div>
+ <a class="wide" href="#net">給新手家長的網路資源<span>13 項網站、影片與量表，請以手機掃描 QR Code</span></a>
+ <p class="src">資料來源：人事處</p>
+</section>
+
+<!-- ===== 信件 ===== -->
+<style>
+.letter{background:#fff;border:1px solid #f1d3dc;border-radius:18px;padding:1.4em 1.5em;box-shadow:0 6px 24px rgba(217,82,122,.08)}
+.letter ol{padding-left:1.6em;margin:.6em 0}
+.letter ol>li{margin:.8em 0}
+.letter li b{color:var(--pink)}
+.letter ul{padding-left:1.2em;margin:.3em 0}
+.letter ul li{margin:.3em 0}
+.letter .dot{list-style:none;padding:0}
+.letter h3{color:var(--pink);margin-top:1.2em}
+a.go{color:#a43059;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:#f0a3b9;font-weight:600}
+a.go:active{background:var(--pinkbg)}
+.eap{margin-top:1.4em;padding:1em 1.2em;background:var(--pinkbg);border-radius:14px;color:#8c2a4c}
+.eap p{margin:.15em 0}
+.eap .url{word-break:break-all;color:var(--mute);font-size:.9em}
+</style>
+<template id="eapbox"><div class="eap"><p><b>【moda EAP 關心您】</b></p><p>◆EAP心情專線：0800-098-885</p><p>◆諮詢預約時間：週一至週五 09:00-19:00</p><p>◆諮詢面談時間：週一至週六 09:00-21:00、週日 09:00-17:00</p><p>◆每人補助4次諮詢面談服務</p><p>◆張老師基金會心理師簡介：</p><p class="url">https://www.1980.org.tw/service_worker_list.php</p></div></template>
+<template id="common35"><li><b>小孩出生後的津貼補助及托育資訊、產前檢查補助、健康預防及醫療補助等資訊：</b><ul><li><a class="go" href="#net-1">我的E政府-主題策展-安心懷孕及友善生養的措施與設施</a>（←請點擊）。</li><li><a class="go" href="#net-5">與本部聯合之教保中心或非營利幼兒園清單</a>（←請點擊）。</li></ul></li><li><b>孕婦相關資源：</b><ul><li>人事處在本部員工協助方案共享區整理了一些<a class="go" href="#net-2">孕婦相關資源</a>（←請點擊）提供您參考。</li><li>國民健康署「<a class="go" href="#net-3">孕產婦關懷網站</a>」及「<a class="go" href="#net-4">健康九九網站─媽咪好孕館</a>」（←請點擊）也提供豐富的孕產知識、衛教文章、母乳資源相關訊息。</li></ul></li><li><b>本部EAP諮詢服務：</b>寶寶出生是人生中一大轉變，不管是在身分上還是關係上都有很大的不同，面對這些未知會讓人感受到壓力與茫然，如果您想找人聊聊，可以利用EAP諮詢服務，EAP就像溫暖的朋友，跟它聊聊，能幫您釐清思緒，換個角度思考，也許問題就解開了。</li></template>
+
+<section class="view" data-view="mom-rights" hidden>
+ <h1>給媽媽的懷孕權益及資源</h1>
+ <div class="letter"><p>親愛的同仁，您好：</p><p>首先恭喜您的寶寶即將出生🎉</p><p>以下是懷孕、生產及員工協助方案（EAP）相關資源，提供您參考：</p>
+ <ol><li><b>產前假8日、娩假42日：</b><ul><li>產前假可分次申請；分娩前已請畢產前假，得先申請部分娩假，以12日為限，不限1次請完。請假時記得附媽媽手冊。</li><li>娩假應1次請畢。請先向單位主管報告，俟取得出生證明書後，再完成請假程序。</li></ul></li>
+ <li><b>公保生育給付（2個月平均保俸）：</b>請檢附出生證明書及戶口名簿向人事處提出申請（詳洽人事處）。</li>
+ <slot data-t="common35"></slot></ol><slot data-t="eapbox"></slot></div>
+ <p class="src">資料來源：人事處</p>
+</section>
+
+<section class="view" data-view="dad-rights" hidden>
+ <h1>給爸爸的懷孕權益及資源</h1>
+ <div class="letter"><p>親愛的同仁，您好：</p><p>首先恭喜您的寶寶即將出生🎉</p><p>以下是懷孕、生產及員工協助方案（EAP）相關資源，提供您參考：</p>
+ <ol><li><b>陪產檢及陪產假7日：</b>可分次申請。陪產檢假應於配偶懷孕期間請畢；陪產假應於配偶分娩日或流產日前後合計15日（含例假日）內請畢。請假時記得附夫人的媽媽手冊。</li>
+ <li><b>生育補助（與夫人社會保險生育給付之差額補助）：</b>請夫人在寶寶出生3個月內先自行申請社會保險生育給付，如您的2個月本（年功）俸額比夫人請領金額高時，可以再透過eCPA-MyData向本部申請差額補助。</li>
+ <slot data-t="common35"></slot></ol><slot data-t="eapbox"></slot></div>
+ <p class="src">資料來源：人事處</p>
+</section>
+
+<section class="view" data-view="mom-eap" hidden>
+ <h1>給新手媽媽的EAP資訊</h1>
+ <div class="letter"><p>親愛的同仁，您好：</p><p>新手媽媽在迎接新生命後，身心會經歷巨大的轉變，需要特別的支持與調適。以下整理一些實用網站及影片資源，提供您參考：</p>
+ <h3>⚫ 新手媽媽調適網站</h3><ol>
+ <li><a class="go" href="#net-3">衛生福利部國民健康署孕產兒關懷網站</a>：提供從懷孕到產後各階段的健康資訊、育兒知識、心理調適建議，以及各項補助與衛教資訊。</li>
+ <li><a class="go" href="#net-13">衛生福利部心理健康司產後憂鬱症海報及憂鬱量表</a>：提供產後憂鬱症資訊、自我檢測量表及求助管道，對於有情緒困擾的新手媽媽非常重要。</li>
+ <li><a class="go" href="#net-6">臺北市育兒資源暨培力中心</a>及<a class="go" href="#net-7">新北育兒資訊網</a>：提供育兒資訊、活動課程、諮詢服務等資源。各縣市都有類似的育兒資源中心，可透過所在縣市的相關網站查詢相關資訊。</li>
+ <li><a class="go" href="#net-8">臺灣醫療健康諮商心理學會孕產心理諮詢</a>：提供孕產婦心理健康的主題文章、講座和諮詢服務，有助於新手媽媽了解並調適自身情緒。</li></ol>
+ <h3>⚫ 新手媽媽調適影片</h3><ol>
+ <li><a class="go" href="#net-12-m1">衛生福利部心理健康司產後憂鬱症宣導影片</a>：以感性的方式呈現產後憂鬱的議題，提醒大家關注新手媽媽的情緒健康。</li>
+ <li><a class="go" href="#net-12-m2">黃瑽寧愛+好醫生Youtube頻道「新手媽媽看過來 解決幼兒疑難雜症」</a>：提供關於育兒知識及兒童健康的影片，內容包含許多針對新手媽媽心理壓力的討論，兼具專業度與實用性。</li>
+ <li><a class="go" href="#net-12-m3">禾馨YouTube 頻道新生兒照護影片</a>：提供新生兒照護示範教學影片，對於不熟悉嬰兒護理的新手媽媽有很大的幫助。</li></ol>
+ <slot data-t="eapbox"></slot></div>
+ <p class="src">資料來源：人事處</p>
+</section>
+
+<section class="view" data-view="dad-eap" hidden>
+ <h1>給新手爸爸的EAP資訊</h1>
+ <div class="letter"><p>親愛的同仁，您好：</p><p>新手爸爸在育兒過程中扮演著越來越重要的角色，不僅是媽媽的支持者，更是孩子成長不可或缺的參與者。以下整理一些實用網站及影片資源，幫助新手爸爸成為神隊友：</p>
+ <h3>⚫ 新手爸爸育兒參與網站</h3><ol>
+ <li><a class="go" href="#net-9">衛生福利部國民健康署爸爸孕產育兒衛教手冊</a>：我國首本針對爸爸的孕產育兒衛教手冊。內容涵蓋從太太懷孕、生產到寶寶照護等不同階段，伴侶需瞭解的孕產婦身心變化與照顧知能。</li>
+ <li><a class="go" href="#net-6">臺北市育兒資源暨培力中心</a>及<a class="go" href="#net-7">新北育兒資訊網</a>：提供育兒資訊、活動課程、諮詢服務等資源。各縣市都有類似的育兒資源中心，可透過所在縣市的相關網站查詢相關資訊。</li>
+ <li><a class="go" href="#net-10">臺北市政府衛生局社區心理衛生中心「成為神隊友-新手爸爸快速通關攻略」</a>：提供新手爸爸成為神隊友的關鍵技巧，包括育兒知識及夫妻溝通等。</li>
+ <li><a class="go" href="#net-11">美麗佳人Marie Claire「新手爸爸必看！與寶寶建立良好親子關係的10＋個育兒錦囊妙計」</a>：提供爸爸如何與寶寶建立依附關係、分擔育兒工作及支持太太的具體建議。</li></ol>
+ <h3>⚫ 新手爸爸育兒參與影片</h3><ol>
+ <li><a class="go" href="#net-12-d1">行政院人事行政總處製作「超級奶爸闖關去」短片</a>：行政院人事行政總處為建立友善育兒的職場環境，並鼓勵男性公務人員參與育兒責任，邀請具育嬰留職停薪經驗之現職男性公務同仁分享自身育兒經驗。</li>
+ <li><a class="go" href="#net-12-d2">黃瑽寧醫師健康講堂Youtube頻道「新手爸媽必看【寶寶系列】」</a>：提供關於育兒知識及兒童健康的影片，內容兼具專業度與實用性。</li>
+ <li><a class="go" href="#net-12-d3">禾馨YouTube 頻道新生兒照護影片</a>：提供新生兒照護示範教學影片，對於不熟悉嬰兒護理的新手爸爸有很大的幫助。</li></ol>
+ <slot data-t="eapbox"></slot></div>
+ <p class="src">資料來源：人事處</p>
+</section>
+
+<!-- ===== 網路資源 ===== -->
+<style>
+.notice{display:flex;gap:12px;align-items:center;background:#fff6d8;border:1px solid #f0d77a;border-radius:14px;padding:12px 16px;font-weight:700;color:#7a5a00}
+.notice svg{flex:none;width:30px;height:30px}
+.res{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.1em 1.2em;margin:16px 0;scroll-margin-top:16px;transition:box-shadow .4s,border-color .4s}
+.res.flash{border-color:var(--gold);box-shadow:0 0 0 4px rgba(240,194,59,.45)}
+.res h2{margin:0 0 .6em;font-size:1.15em;display:flex;gap:.6em;align-items:baseline}
+.res h2 .n{flex:none;font-size:.8em;background:var(--gold);color:#3a2c00;border-radius:8px;padding:.05em .5em}
+.qr{display:block;width:min(240px,62%);aspect-ratio:1;image-rendering:pixelated;margin:6px auto 2px;border:10px solid #fff;outline:1px solid var(--line);border-radius:6px}
+.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.vids h3{margin:.2em 0 .4em;color:var(--pink)}
+.vid{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center;border-top:1px dashed var(--line);padding:10px 0;scroll-margin-top:16px;border-radius:10px}
+.vid.flash{background:#fff6d8}
+.vid img{width:130px;height:130px;image-rendering:pixelated;border:6px solid #fff;outline:1px solid var(--line)}
+.vid p{margin:0;font-size:.92em;line-height:1.5}
+@media (orientation:portrait) and (max-width:820px){.vids{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:.88em;background:#fff}
+th,td{border:1px solid #cfc4b6;padding:.45em .6em;text-align:left;vertical-align:top}
+th{background:#efe7dc}
+td:first-child{text-align:right;width:3em;color:var(--mute)}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.thumbs figure{margin:0}
+.thumbs img{display:block;width:100%;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.thumbs figcaption{font-size:.85em;color:var(--mute);text-align:center;margin-top:4px}
+[data-view=net]{padding-bottom:35vh}
+.hint{font-size:.8em;color:var(--mute);text-align:center}
+</style>
+<section class="view" data-view="net" hidden>
+ <h1>給新手家長的網路資源</h1>
+ <div class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>本展示機無網路，請以手機掃描 QR Code 連結網站</div>
+ <div class="res" id="net-1"><h2><span class="n">一</span>我的E政府-主題策展-安心懷孕及友善生養的措施與設施</h2><img class="qr" src="img/net-1.png" alt="QR Code：我的E政府主題策展"></div>
+ <div class="res" id="net-2"><h2><span class="n">二</span>本部員工協助方案共享區-孕婦相關資源</h2><img class="qr" src="img/net-2.png" alt="QR Code：本部員工協助方案共享區"></div>
+ <div class="res" id="net-3"><h2><span class="n">三</span>國民健康署-孕產兒關懷網站</h2><img class="qr" src="img/net-3.png" alt="QR Code：孕產兒關懷網站"></div>
+ <div class="res" id="net-4"><h2><span class="n">四</span>國民健康署-健康九九-媽咪好孕館</h2><img class="qr" src="img/net-4.png" alt="QR Code：健康九九媽咪好孕館"></div>
+ <div class="res" id="net-5"><h2><span class="n">五</span>與本部聯合之教保中心或非營利幼兒園清單</h2>
+  <table><thead><tr><th>編號</th><th>名稱</th><th>地址</th></tr></thead><tbody id="kids"></tbody></table></div>
+ <div class="res" id="net-6"><h2><span class="n">六</span>臺北市育兒資源暨培力中心</h2><img class="qr" src="img/net-6.png" alt="QR Code：臺北市育兒資源暨培力中心"></div>
+ <div class="res" id="net-7"><h2><span class="n">七</span>新北育兒資訊網</h2><img class="qr" src="img/net-7.png" alt="QR Code：新北育兒資訊網"></div>
+ <div class="res" id="net-8"><h2><span class="n">八</span>臺灣醫療健康諮商心理學會孕產心理諮詢</h2><img class="qr" src="img/net-8.png" alt="QR Code：臺灣醫療健康諮商心理學會"></div>
+ <div class="res" id="net-9"><h2><span class="n">九</span>衛生福利部國民健康署爸爸孕產育兒衛教手冊</h2><img class="qr" src="img/net-9.png" alt="QR Code：爸爸孕產育兒衛教手冊"></div>
+ <div class="res" id="net-10"><h2><span class="n">十</span>臺北市政府衛生局社區心理衛生中心「成為神隊友-新手爸爸快速通關攻略」</h2><img class="qr" src="img/net-10.png" alt="QR Code：成為神隊友"></div>
+ <div class="res" id="net-11"><h2><span class="n">十一</span>美麗佳人Marie Claire「新手爸爸必看！與寶寶建立良好親子關係的10＋個育兒錦囊妙計」</h2><img class="qr" src="img/net-11.png" alt="QR Code：美麗佳人"></div>
+ <div class="res" id="net-12"><h2><span class="n">十二</span>新手媽媽調適影片＆新手爸爸育兒參與影片</h2>
+  <div class="vids">
+   <div><h3>新手媽媽調適影片</h3>
+    <div class="vid" id="net-12-m1"><p>1. 衛生福利部心理健康司產後憂鬱症宣導影片</p><img src="img/v-m1.png" alt="QR Code"></div>
+    <div class="vid" id="net-12-m2"><p>2. 黃瑽寧愛+好醫生YT頻道「新手媽媽看過來解決幼兒疑難雜症」</p><img src="img/v-m2.png" alt="QR Code"></div>
+    <div class="vid" id="net-12-m3"><p>3. 禾馨YT頻道新生兒照護影片</p><img src="img/v-m3.png" alt="QR Code"></div></div>
+   <div><h3 style="color:#d2604f">新手爸爸育兒參與影片</h3>
+    <div class="vid" id="net-12-d1"><p>1. 行政院人事行政總處製作「超級奶爸闖關去」短片</p><img src="img/v-d1.png" alt="QR Code"></div>
+    <div class="vid" id="net-12-d2"><p>2. 黃瑽寧醫師健康講堂YT頻道「新手爸媽必看【寶寶系列】」</p><img src="img/v-d2.png" alt="QR Code"></div>
+    <div class="vid" id="net-12-d3"><p>3. 禾馨YT頻道新生兒照護影片</p><img src="img/v-d3.png" alt="QR Code"></div></div>
+  </div></div>
+ <div class="res" id="net-13"><h2><span class="n">十三</span>衛生福利部心理健康司產後憂鬱症海報及憂鬱量表</h2>
+  <div class="thumbs"><figure><img src="img/poster.webp" alt="支持＋關心 產後不憂鬱海報" data-zoom loading="lazy"><figcaption>支持＋關心 產後不憂鬱</figcaption></figure><figure><img src="img/scale.webp" alt="孕產媽咪好鬱悶！怎麼解決？愛丁堡產後憂鬱量表" data-zoom loading="lazy"><figcaption>孕產媽咪好鬱悶！怎麼解決？</figcaption></figure></div>
+  <p class="hint">點圖片可全螢幕放大，用兩指縮放查看細節</p></div>
+</section>
+
+<!-- ===== 其他機關共享資源 ===== -->
+<section class="view" data-view="others" hidden>
+ <h1>其他機關共享資源</h1>
+ <div class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>請以手機掃描 QR Code 連結網站</div>
+ <div class="res"><h2><span class="n">一</span>各機關多元性別宣導共享資源平台</h2><img class="qr" src="img/oth-1.png" alt="QR Code"></div>
+ <div class="res"><h2><span class="n">二</span>Gender在這裡-性別視聽分享站-性平影像</h2><img class="qr" src="img/oth-2.png" alt="QR Code"></div>
+</section>
+
+<!-- ===== 書：我是媽媽 ===== -->
+<style>
+.book{--c:var(--or)}
+.bhead{display:grid;grid-template-columns:1fr 170px;gap:24px;align-items:center;background:var(--pu);color:#fff;border-radius:20px;padding:26px 26px 24px;position:relative;overflow:hidden}
+.bhead h1{color:#fff;margin:.1em 0 .3em}
+.bhead .sub{color:#f2c9ea;margin:0}
+.bhead img.cv{width:170px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:zoom-in}
+.bhead dl{margin:1em 0 0;display:grid;grid-template-columns:auto 1fr;gap:.2em 1em;font-size:.9em}
+.bhead dt{color:#ffb27c;font-weight:700}
+.bhead dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chips a{text-decoration:none;border:1px solid #e6cfe2;background:#fff;color:var(--pu);border-radius:99px;padding:8px 16px;font-size:.85em;font-weight:700}
+.chips a:active{background:#f6eaf3}
+.book h2{display:flex;align-items:center;gap:.5em;color:var(--pu);scroll-margin-top:12px}
+.book h2::before{content:"";width:1.1em;height:1.1em;background:url(img/flower-orange.svg) center/contain no-repeat;flex:none}
+.q{display:grid;grid-template-columns:2.6em 1fr;gap:14px;margin:1em 0}
+.q .num{width:2.4em;height:2.4em;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.1em}
+.q .num.p{background:#d46bca}
+.q h3{margin:.25em 0 .2em}
+.cols{columns:2 300px;column-gap:28px}
+.cols p{margin:0 0 .8em}
+.call{background:var(--pu);color:#fff;border-radius:16px;padding:1em 1.3em;margin:1.2em 0}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:1em 0 .4em}
+.stages button{border:2px solid #f3c7a5;background:#fff;color:var(--or);border-radius:99px;padding:.5em 0;font-weight:700;cursor:pointer;min-height:44px}
+.stages button[aria-selected=true]{background:var(--or);border-color:var(--or);color:#fff}
+.stage{background:#fff7f0;border-radius:16px;padding:1em 1.3em;min-height:8em}
+.quote{border-left:6px solid #d46bca;background:#f8eef6;border-radius:0 16px 16px 0;padding:1em 1.3em;color:var(--pu);font-weight:600;margin:1em 0}
+.step{display:grid;grid-template-columns:2.4em 1fr;gap:14px;margin:1.4em 0}
+.step .num{width:2.2em;height:2.2em;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:700}
+.step:nth-of-type(even) .num{background:#d46bca}
+.step h3{margin:.15em 0 .3em}
+.photo{float:right;width:38%;margin:0 0 .8em 1.2em;border-radius:12px;cursor:zoom-in}
+.think{background:var(--pu);color:#fff;border-radius:20px;padding:1.2em 1.4em}
+.think h2{color:#ffb27c;margin-top:0}
+.think h2::before{background-image:url(img/flower-purple.svg)}
+@media (max-width:620px){.bhead{grid-template-columns:1fr}.bhead img.cv{width:130px}.stages{grid-template-columns:repeat(2,1fr)}.photo{float:none;width:100%;margin:0 0 1em}}
+</style>
+<section class="view book" data-view="book-mom" hidden>
+ <div class="bhead"><div>
+  <h1>《我是媽媽，也是一位女性主義者》</h1>
+  <p class="sub">──在孕育、生育、哺育、養育的日常中實踐性平的母職實作</p>
+  <dl><dt>書名</dt><dd>我是媽媽也是一位女性主義者</dd><dt>作者</dt><dd>奧蕾莉．布蘭克</dd><dt>出版社</dt><dd>臉譜</dd><dt>導讀</dt><dd>林育苡（數位發展部／經濟部水利署／臺北市／新北市／雲林縣／嘉義縣／基隆市政府性平會委員）</dd></dl>
+ </div><img class="cv" src="img/book1-cover.webp" alt="《我是媽媽，也是一位女性主義者》書封" data-zoom></div>
+ <nav class="chips" aria-label="本書段落"><a href="#b1-think">看前想一想</a><a href="#b1-intro">內容簡介</a><a href="#b1-view">性別觀點</a><a href="#b1-after">看完動動腦</a></nav>
+
+ <h2 id="b1-think">看前想一想</h2>
+ <div class="q"><div class="num">1</div><div><h3>給身為媽媽的女性：</h3><p>決定生與不生、懷孕、生產、哺乳、養育、教育、日常家務......等，您是否曾在哪個階段放棄話語權及自主性？是自願放棄還是被迫放棄的？如果能再重來一次，您希望如何改變？</p></div></div>
+ <div class="q"><div class="num p">2</div><div><h3>給不是媽媽的女性：</h3><p>您希望或願意成為母親嗎？母職的哪些部分令您嚮往？哪些部分令您感到排斥或恐懼？</p></div></div>
+
+ <h2 id="b1-intro">內容簡介</h2>
+ <div class="cols">
+ <p>母職作為自然界及人類社會中最傳統的性別角色，與強調解放、突破傳統的女性主義，兩者是互斥的嗎？成為母親是否必然代表著犧牲自我、禁錮於家庭？作為一位嚮往母職的異性戀女性主義者，該如何於家庭中實踐理念？(而往往，在家庭中實踐女性主義，比在職場及社會上實踐要難得多) 媽媽們要如何發聲？如何奪回屬於母親的權利？</p>
+ <p>這些都是身為女性主義者、進入異性戀婚姻、成為新手媽媽的記者奧蕾莉．布蘭克亟欲探尋的問題。因為「母親」的身分，讓她時常感到被看輕、被當成無知的孩童對待，時常感到種種箝制、精神重擔與孤寂，這是她以往從沒預料會面對的狀況。</p>
+ <p>為此，奧蕾莉．布蘭克訪問了很多同為母親的受訪者，還有許多學者、專家、社運人士，層層解析導致母親感到孤立無援的原因，自此，《我是媽媽，也是一位女性主義者》應運而生。</p>
+ <p>奧蕾莉．布蘭克在此書中，用記者擅長的流暢又幽默的筆觸抨擊著從決定生與不生、懷孕、生產、哺乳、養育、教育、做家務、離婚、在公共場合現身......等各個階段，媽媽們承受的偏見與不平等，並探詢具體的因應方式和成功範例，為兼顧母職與女性主義提供更好的解方。</p>
+ <p>作者發現，許多女性是在成為母親之後，才更加擁護女性主義；換句話說，女性因母職承受的種種不公，正是女性主義最強而有力的催化劑！</p>
+ </div>
+ <div class="call">母職不只是奴役，也是自我證明與培力。《我是媽媽，也是一位女性主義者》呼籲媽媽們團結起來，在公共空間、公眾集會、社運、媒體、政治場域中現身/聲，發揮影響力，打破完美母親的迷思、奪回媽媽們的自信與自尊。母職，正是女性主義者奮戰的最佳場域！</div>
+
+ <h2 id="b1-view">性別觀點</h2>
+ <img class="photo" src="img/book1-photo.webp" alt="孕婦與伴侶在草原上的照片" data-zoom>
+ <p>當談論到「母職」，幾乎所有生過小孩或沒有生過小孩的人，都能講出一番頭頭是道的觀點；也是，即使自己沒當過媽媽，也都看過自己的媽媽是如何當媽媽的。俗話說：「沒吃過豬肉，也看過豬走路。」當媽媽是怎麼一回事，跟豬是怎麼走路的一樣，不都是基本常識嗎？</p>
+ <p><b>以前的我，也是這麼想的。</b></p>
+ <h3>孕期歷程</h3>
+ <div class="stages" role="tablist"><button role="tab" aria-selected="true" data-s="0">初期</button><button role="tab" data-s="1">中期</button><button role="tab" data-s="2">後期</button><button role="tab" data-s="3">待產</button></div>
+ <div class="stage" role="tabpanel">
+  <div data-p="0"><p>然而，生育兩胎的經驗讓我徹底改觀。懷孕初期反胃、飲食習慣改變、荷爾蒙影響情緒，也要開始看大量文章學習孕產知識，許多文章內容對我來說都像開啟了全新的世界，跟以前所接觸的所有知識面全然不同，孕育、生育、哺育、養育原來有那麼多需要學習的知識！深深感到自己的無知。懷孕也讓我開始關注生活環境與健康習慣，碰到有人抽菸會迅速躲開，每天強迫自己健康飲食、補充營養品，零食拿在手上，想一想又放回原位，去每一個地方、做每一件事、吃下去的每一口食物，第一個念頭都是：「會影響到胎兒嗎？」這就是孕婦的日常，一點都不誇張。</p></div>
+  <div data-p="1" hidden><p>懷孕中期開始感受到胎動，每天隔著肚皮和寶寶互動、說話，每次產檢都像考試，揭曉寶寶有沒有正常長大，期待透過超音波看到寶寶可愛的臉、好玩的動作，還有各式各樣的檢查、基因檢測、高層次超音波、喝糖水......等，抽血、驗尿都是家常便飯；每天生活除了工作，最重要的就是選月子中心、選母嬰用品，參觀、試用、比價、爬文，購物車裡塞滿了各式各樣寶寶的東西，自己想買的東西已經被排到最下面，不見蹤影。</p></div>
+  <div data-p="2" hidden><p>懷孕後期肚子明顯變大、皮膚乾癢，一道道紅紫色的妊娠紋爬滿肚皮，看著怵目驚心，但這是身體不可逆的變化，即使心裡再怎麼崩潰卻已無力回天；身材變形，以前的衣服都穿不下了，看著整個衣櫃的衣服，沒有一件能穿，常常覺得很失落，不曉得生完身材能恢復嗎？但還有許多比身材更令人煩心的事，孕晚期胎兒已壓迫到各個器官，走一小段路就覺得喘，行動不便，頻尿又必須常常跑廁所，晚上睡覺不能正躺，也不能趴，側躺起身又很困難，腳常常會抽筋，穿襪子、撿東西、剪指甲、爬樓梯......等習以為常的小事，都變得無比困難，平時已習慣獨立堅強，現在時時需要人幫忙，很不適應。</p></div>
+  <div data-p="3" hidden><p>每天腰酸背痛、昏昏欲睡，還是要打起精神收拾待產包、清洗寶寶的各種衣物用品、制定生產及坐月子計畫、開家庭會議分工每個家人的任務、妥善安排工作期程，雖然已準備得那麼周全，然而，在夜深人靜的時候，卻仍時常被恐懼感壟罩，睜著眼無法入眠，反覆想著：生產會順利嗎？會不會很痛？要打無痛嗎？要灌腸嗎？要剪會陰嗎？如果產程快，主治醫生來得及趕到嗎？如果產程慢，要打催生嗎？還是讓寶寶自己選擇出生時間？會不會有什麼突發狀況？</p><p>雖然產檢一切正常，但寶寶確定100%健康嗎？如果寶寶畸形或有罕見疾病怎麼辦？生產時老公可以全程陪在身邊嗎？有沒有什麼東西忘記準備到？生完要母嬰同室嗎？想好好休息，可是如果不母嬰同室會不會造成親餵母乳不順利？生完會有奶嗎？我的奶水夠嗎？寶寶能自己學會吸奶嗎？如果不會，有人能教我嗎？如果母奶不夠，要餵哪款奶粉？即使已經有第一胎的生產經驗，第二胎出生前我仍會感到害怕，深怕自己的任何一個決定影響到寶寶或自己的安全和健康。</p></div>
+ </div>
+ <p>以上，僅僅是懷孕階段，媽媽就必須處理/考慮那麼多的事、面對那麼多的挑戰，身體及生活都有了翻天覆地的變化，我甚至還沒寫到之後的生產、坐月子、哺餵母奶、養育、教育......等更加繁瑣漫長的階段；在我看來，懷孕階段已是成為母親的過程中最幸福、自主性最高的階段了，小孩出生之後，「身不由己」幾乎成為媽媽的常態，那是一種對時間、精力、體力、注意力、資源、生活空間全方位的剝奪與侵略，甚至身體也會因為生育留下許多不可逆的傷害，漏尿、落髮、白髮、黑斑、妊娠紋、皺巴巴的肚皮、肥大的腿臀、下垂的胸部、腰酸背痛，在在都提醒著我們，<b>過去那位自由自在、無憂無慮的女孩已被永遠留在了產房，被推出來的，是媽媽。</b></p>
+ <p>電視劇〈三十而已〉中，有一句經典台詞：</p>
+ <div class="quote">「當了媽以後，你最大的感受就是憋屈，憋屈在一個叫媽媽的頭銜裡，什麼身材走樣、情緒變壞，這些都不是最糟糕的。你知道我出了月子的第一天，我突然感覺到顧佳已經死了，活下來的是許子言的媽媽。」</div>
+ <p>引起了許多觀眾的共鳴。媽媽為什麼會覺得憋屈？除了自己的時間、空間、需求都被迫讓位給孩子之外，也是由於作為母親的經驗與智識，在這個社會中往往不被重視、不被看見、不被認可，也就是本書作者描述的在成為母親之後她「被看輕、被當成孩童對待」的感受。</p>
+ <p>經驗主義（empiricism，或稱經驗論、實徵論) 認為知識僅來自或主要來自感官經驗。有些議題可以藉由觀察去理解的，然而，我認為母職並非這樣的議題，母職是經驗主義的，沒有體驗過用自己的骨血滋養胎兒的親密、沒有感受過腹中的胎動和心跳、沒有經歷過骨開十指的10級陣痛、沒有感受過一個小生命必須依賴自己才能活下去的責任與無條件的愛，就沒有辦法觸及母職的核心，所談論的母職往往也是空洞且冰冷的。</p>
+ <div class="call">母職的可貴，在於每位母親所擁有的知識是經由自己的身體、感官、日復一日的實踐累積而來的，所以，最有資格談論這個議題的人，當然也是─媽媽本身。</div>
+ <p>然而，在我們的社會中，媽媽們擁有的知識往往是不被正視的，甚至是被輕視的。懷孕時能做什麼、不能做什麼，醫生說了算；生產時，產婦沒有發言權與決定權，生產過程由醫護主導；做月子時，聽長輩的；餵母奶還是奶粉，也是由醫生及奶粉廠商的論述構建；怎麼樣養育小孩，心理師、諮商師、幼教老師、學者，甚至兒科醫師都能跳出來指導一番 (醫師有何專業可跨足「教養」領域？臺灣社會對醫師的崇拜真是過頭了)，每個階段，母親都被預設是無知的，是被指導、聽從的角色，沒有人會虛心請教、聆聽她身為媽媽的經驗；甚至當媽媽們要開口談論自己的經驗，以及從這些實際經驗出發形成的觀點或知識時，通常也會被集體性地無視，甚至嗤之以鼻，並被駁斥：「<b>妳不懂</b>」、「<b>妳不專業</b>」、「<b>這只是妳個人的經驗而已</b>」，而這些握有話語權的人，很多是沒有母職經驗的人，卻擅自為媽媽們寫了診斷書。</p>
+ <div class="call">身為一位長年從事性平工作的女性主義者，同時也「很傳統的」進入異性戀婚姻、育有兩名孩子，一直以來，我都把婚姻和母職作為實踐性平理念的首要場域。因為，如果沒有辦法在日常生活中享有平等與自主，那麼，再多性別平等的演講、政策倡議，都是空談。</div>
+ <p>所以，從談戀愛開始，我便要求自己，儘可能在每個日常言行一致、知行合一的實踐性別平等。既然，母職是經驗主義的，我也希望能藉由這篇文章分享自己各個階段的實踐與體驗：</p>
+ <div class="step"><div class="num">1</div><div><h3>戀愛：</h3><p>了解彼此的三觀是否一致，尤其是金錢觀，我從不要求男生請客付帳，但會透過每一次的消費瞭解他如何使用金錢；當我演講性別議題時，我也會特別邀請他來聽，演講結束後，問問他對演講內容的看法，從他的回應看他對性別議題是否感興趣、是否認同性別平等的價值。</p></div></div>
+ <div class="step"><div class="num">2</div><div><h3>擇偶：</h3><p>不看高富帥，而是找「生活的合夥人」，我會觀察這個男生會不會主動做家事，了解他經營家庭的理念，也要看他的原生家庭，父母是如何互動、如何分工的。</p></div></div>
+ <div class="step"><div class="num">3</div><div><h3>結婚：</h3><p>拜別父母、丟扇子、潑水......等父權思維的傳統婚俗，當然都沒有在我的婚禮上出現。婚禮進場時，父母同時牽著我進場，父母、新郎新娘都有上台說話，我也特別與婚禮主持人溝通，整場婚禮都不要講「嫁」，也不要講「娶」，我們是「結婚」。</p></div></div>
+ <div class="step"><div class="num">4</div><div><h3>懷孕：</h3><p>不被年齡追著跑，也沒有傳宗接代的壓力，當我覺得自己心理及經濟都準備好當媽媽的時候，才開始考慮懷孕。我熱愛自己的工作，所以一路工作到孕期第九個月快生產時，做月子期間也繼續工作(沒辦法外出，但可以撰稿、視訊會議及演講)，所以我經濟上一直都是獨立的，這也是保有自主性的關鍵因素。</p><p>懷孕期間我最反感之處，莫過於幾乎所有學習孕產知識的講座都叫做「媽媽教室」(爸爸不需要學習？)、邀請的講師幾乎都是醫師(醫療專業可以含括所有孕產、育兒專業？)、母嬰用品推銷的對象也都是媽媽(爸爸不用推推車？不用泡奶、洗奶瓶？)，所以，每當有講座或婦幼展，我都會請我先生優先報名、優先試用，甚至製造機會讓他獨自去聽「媽媽教室」(據說他是在場唯一一位沒有孕婦陪同的男性)，每一次產檢也都請他一起去，種種「設計」就是為了讓他體認到，他也是照顧孩子的第一責任人，不是「幫我」或是「陪我」照顧孩子，而是身為爸爸，他自己本來就應該照顧孩子。</p></div></div>
+ <div class="step"><div class="num">5</div><div><h3>生產：</h3><p>我兩胎都在醫院生產，非常深切的體會到生產醫療化的嚴重程度。產婦不是病人，生產不是疾病，但是有許多醫療處置其實是為了降低風險，卻造成產婦非必要疼痛、不適感，甚至嚴重的心理創傷。我在醫院生產的感受，就像待宰的羔羊，全程躺在病床上，我想怎麼做，不重要！醫療場域中醫生是至高無上的權威，每個環節都由醫生決定，這是我唯一感受到自己喪失自主性的時刻，至今仍覺得十分遺憾。如果有機會生第三胎，我會考慮由助產士協助居家生產、溫柔生產，減少不必要的醫療介入，老大、老二都可以陪著我迎接他們的弟弟或妹妹，讓生產回歸最自然的方式。</p></div></div>
+ <div class="step"><div class="num">6</div><div><h3>哺乳：</h3><p>兩胎我都哺餵母乳6-9個月。令我感到意外的是，哺乳居然是整個成為母親的過程中，我認為最難、最痛苦的環節！脹奶、塞奶的痛，竟比生產的痛更刻骨銘心！第一胎親餵的不順利及奶量卡關的挫折感，讓我一度患上產後憂鬱......。</p><p>「母乳最好」是現今主流的論述，加上所有醫師都將餵母奶形容成一件簡單又順理成章的事，可是，產前、產後的衛教都沒有告訴我們，如果乳頭短小、生產創傷、母嬰分離造成餵奶不順，該怎麼辦？沒有人清楚的告知有哪些情況可能造成餵母奶的障礙，而且這些障礙其實是非常常見的。所以，當哺餵母乳不順利，產婦就會將失敗歸因於自己的無能：「我連餵母奶都不會」、「是我做不好寶寶才不會吸」、「我奶太少會餓到寶寶」......，「母乳最好」的執念，加上以「完美母親」的標準自我打擊，餵母奶就變成了壓力的來源；殊不知，噴乳反射需要靠催產素，而催產素又稱「愛的賀爾蒙」，顧名思義，就是要在覺得很放鬆、幸福、愉悅的時候才會分泌。當餵母奶變成了KPI，想到母奶就壓力山大，當然不會有噴乳反射，奶量也就上不來；看到奶量停滯，又再自我打擊，覺得是自己不夠努力、做得不好，壓力又更大！此番惡性循環下來，造成我第一胎哺餵母乳的經驗非常負面。幸好，第二胎哺乳整體是順利的，也體驗到親餵母乳時幸福的親密時刻。</p><p>經歷過哺餵母乳正面及負面的經驗，我想說的是：媽媽，放過自己吧！寶寶喝母奶，當然很好；不喝母奶，也能活得很好 (配方奶其實能讓配偶及其他家人更大程度的參與育兒)，當覺察到母奶變成產後壓力來源的時候，哺餵方式就該減輕負擔了！不要有罪惡感，只管選擇自己最得心應手、最方便的哺餵方式。</p></div></div>
+ <div class="step"><div class="num">7</div><div><h3>育兒：</h3><p>第一胎的主要照顧者是我老公，每天起夜泡奶、餵奶、哄睡、陪玩的，幾乎都是他，所以我們家老大情感依附的對象是爸爸；第二胎出生後，因為老公大部分的時間和精力都被老大「霸佔」了，老二的主要照顧者順理成章就是我了，所以我們家的老二比較黏我。</p><p>經過實證，我發現這樣的分工真是完美的模式！因第一胎生產通常會對媽媽造成很大的衝擊，此時是女性最脆弱、最需要支持的時候，當懷孕、生產對身心造成的傷害還沒有復原，又為了哺乳手足無措時，老公承擔起育兒的重擔，讓第一次當媽媽的我，不至於陷入孤立無援的處境，感受到伴侶的愛與支持，內心也會安定許多；因不用起夜餵奶，我每天可以睡到自然醒，身體也恢復得比較快，母職也不會帶給我太大的負擔，我依然可以繼續工作、做我想做的事、去任何地方，所以當然也更有勇氣生第二胎 (所以，別怪女性主義造成少子化了！鼓勵爸爸率先擔負育兒責任，才是國家催生二胎、減緩少子化的解方)。</p><p>老二出生後，我已經有當媽媽的經驗了，所以更加得心應手，在老公被老大黏著陪玩、陪吃、陪睡的情況下，一個人照顧老二，對我來說也不會太困難，甚至可以感受到被老二依賴的快樂和幸福，彌補了老大不太黏我的缺憾；而老公因為有了照顧第一胎的經驗，也更能對我照顧第二胎的辛苦感同身受。比起「男主外，女主內」的分工模式，有獨力育兒經驗的男性，當然更加懂得照顧孩子、家務勞動的不易，也更能夠對伴侶的處境換位思考。</p><p>簡單來說，我們家這種「一人顧一個」的分工模式，對我而言，第一胎是在伴侶的支持下學習如何當媽媽、第二胎是在既有的經驗上進化成一個獨立的媽媽；對老公而言，第一胎是在伴侶最脆弱時率先承擔起爸爸的責任、第二胎是做一個能夠同理對方、提供情緒價值的好伴侶。</p></div></div>
+ <p>最後，綜觀孕育、生育、哺育、養育的整個過程，我覺得自己始終實踐的最關鍵的一件事，正是《我是媽媽，也是一位女性主義者》這本書最後一部分所描述的──<b>讓母職在公眾面前現身/聲。</b></p>
+ <p>猶記得，有次我趕著出門，不巧剛好到了脹奶時間，只能在開車去演講的路上用免手持擠乳器擠奶，一到達目的地，就要馬上摘掉擠乳器、上台演講了。為了讓更多人能直觀的理解職業婦女的哺乳日常，我在等紅燈時，便隨手拍下一邊開車一邊擠奶的照片(當然沒有露點)，上傳到FACEBOOK上。這張照片引起了許多好友的回應和共鳴，好幾位曾一邊工作、一邊餵母奶的媽媽在下面留言自己當年也經歷這樣的辛酸血淚。</p>
+ <p>一張簡單的照片，觸發了更多人對母職的興趣、拓寬了更多人對母職的想像，下方的留言區儼然形成一個討論母職的小型平台。但，其實我只做了一件每位媽媽都可以做到的事──將原本大家覺得私密的、不登大雅之堂的母職實踐(擠奶)，忠實呈現在大眾面前，毫無掩飾的讓大家看到哺乳媽媽日復一日的日常，也讓大家去體會一位職業婦女要兼顧工作與母職的難。</p>
+ <p>這樣的自我揭露，其實與澳洲國會議員拉里薩·沃特斯在議場上公開哺乳一樣，都是一種母職的公開現身/聲，都是可以促進大眾對母職的理解與討論的。所以，如同本書作者所呼籲的：媽媽們，讓我們團結起來！將母職原本無人言說、無人思考的面向公諸於世，將我們的課題(哺乳)化為公共議題(提供哺乳室、不能驅趕在公共場所哺乳的母親等)，將這份團結化為改變女性處境的政治能量，讓母親的奮戰能為人所知、被人重視、受人尊敬。</p>
+ <div class="call">《我是媽媽，也是一位女性主義者》這本書告訴我們，「母親」不再是女性主義者身上格格不入的標籤，女性主義也不該否定母職的價值。母職不只是剝削，也是培力、實踐性平的場域；母職是獨一無二的經驗，也是集體的抗戰；母職，也可以很「女性主義」！</div>
+ <div class="think" id="b1-after"><h2>看完動動腦</h2><p>在孕育、生育、哺育、養育各個階段，當面對更有權力的一方(如：醫師、育兒專家、長輩等)時，您會選擇聽話妥協還是抗爭到底？如何保有自己的話語權與自主性？</p></div>
+ <p class="src">悅讀性平｜行政院性別平等處・Gender在這裡-性別視聽分享站</p>
+</section>
+
+<!-- ===== 懶人包（由程式產生各主題） ===== -->
+<style>
+.lzlead{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--mute);font-size:.9em}
+.gal{display:grid;gap:18px;margin-top:16px}
+.gal figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gal img{display:block;width:100%;height:auto;cursor:zoom-in}
+.gal figcaption{font-size:.8em;color:var(--mute);padding:6px 14px 8px;text-align:right}
+</style>
+
+<!-- ===== 書：有真與有真 ===== -->
+<style>
+.b2{--sg:#d3e3df;--ol:#7f8a3e;--pk:#c592b4;--tn:#d3ad8c;--dk:#3e4a47}
+.b2 .bhead{background:var(--sg);color:var(--dk);grid-template-columns:1fr}
+.b2 .bhead h1{color:var(--dk);font-size:2em;line-height:1.2}
+.b2 .bhead::before{content:"";position:absolute;right:-40px;top:-50px;width:200px;height:200px;border-radius:46% 54% 60% 40%;background:var(--tn);opacity:.8}
+.b2 .bhead::after{content:"";position:absolute;right:60px;bottom:-70px;width:170px;height:170px;border-radius:50% 40% 55% 45%;background:var(--ol);opacity:.85}
+.b2 .bhead>div{position:relative;z-index:1}
+.b2 .bhead .kick{color:var(--ol);font-weight:700;margin:0}
+.b2 .bhead dt{color:var(--ol)}
+.b2 .chips a{color:var(--dk);border-color:#c5d8d3}
+.b2 h2{color:var(--dk)}
+.b2 h2::before{background:none;border-radius:50% 40% 55% 45%;background-color:var(--ol)}
+.b2 h3{color:var(--ol)}
+.b2 .q .num{background:var(--tn)}.b2 .q .num.p{background:var(--pk)}
+.b2 .call{background:var(--sg);color:var(--dk);font-weight:600}
+.b2 .quote{border-color:var(--ol);background:#eef3e8;color:var(--dk)}
+.b2 .think{background:var(--dk)}.b2 .think h2{color:#e6edc9}.b2 .think h2::before{background-color:#e6edc9}
+.b2 .think .q .num{background:var(--tn)}
+.b2 .ask{font-size:1.15em;font-weight:700;color:var(--ol);text-align:center;margin:1em 0}
+</style>
+<section class="view book b2" data-view="book-youzhen" hidden>
+ <div class="bhead"><div>
+  <p class="kick">悅讀性平</p>
+  <h1>讓羞恥轉向<br>站在倖存者身邊</h1>
+  <dl><dt>書名</dt><dd>有真與有真</dd><dt>作者</dt><dd>李琴䬁</dd><dt>出版社</dt><dd>聯經</dd><dt>導讀</dt><dd>劉容任（性暴力預防講師／督導）</dd></dl>
+ </div></div>
+ <nav class="chips" aria-label="本書段落"><a href="#b2-think">看前想一想</a><a href="#b2-intro">內容簡介</a><a href="#b2-view">性別觀點</a><a href="#b2-after">看完動動腦</a></nav>
+ <h2 id="b2-think">看前想一想</h2>
+ <div class="q"><div class="num">1</div><div><p>近幾年因為新聞事件，我們對性暴力並不陌生。但當我們問「為什麼會發生性暴力？」時，是否不自覺把焦點放錯地方？是因為穿著太暴露嗎？因為太年幼、沒有防備？還是因為性別？或許真正該問的，是加害人到底如何隱身在日常、信任的關係中，運用權力、環境、優勢及各種條件，一步步逼近、試探、侵犯。</p></div></div>
+ <div class="q"><div class="num p">2</div><div><p>我有陪伴性暴力倖存者復原的經驗嗎？我理解創傷復原的歷程嗎？我會害怕聽倖存者再次提起事件或引發的各種疑問嗎？抑或我知道，復原這條道路本身起起伏伏，而且防不勝防，生活週遭一點點與案件重疊的訊息，就足以引起倖存者的不安，但只要我願意全然接納倖存者的各種感受，明白這真的不是他/她的錯，陪伴面對內心脆弱且恐懼的歷程，我就足以扮演重要他人的角色。</p></div></div>
+ <h2 id="b2-intro">內容簡介</h2>
+ <p>故事發生在兩位同名，且同年齡女孩身上，兩位主角分別是大有真、小有真。升上國二的新學期，她們再次相遇。沒錯，她們曾在同一所學校而結識，但其中一位女孩對那段歷史一片空白。故事就在女孩協助女孩，拾回遺失的記憶中展開，真相仿佛剝開洋蔥般，帶著辛辣與心酸，越往裡越深入，作者以流暢的筆觸，透過立體且分明的角色呈現，帶著讀者一步步往前探究，又像是往後回溯。其中糾結複雜的感觸，有痛苦、有恐懼、有歡笑、有緊張、有期待、有眼淚、有惋惜及疼惜，更有你我都可望的「亮點」及彩蛋。</p>
+ <p>令人難以置信的是，這本談論「兒少性剝削」主題的小說，竟然已問世超過20年，然而，它仍是一本相當易讀又高度好理解的作品，描繪一個事件在兩個女孩、家庭，不同因應思維及策略的故事。對照臺灣自2023年起的ME TOO浪潮，及2024至2025年幾起幼兒園性猥褻、性侵害事件的揭露，「性暴力」這詞離我們一點都不遠，而在年幼的孩童上，更是不分性別。</p>
+ <div class="call">與其只是覺得惶恐或不安，私心覺得家長們都應該好好拜讀這本著作，陪伴性暴力倖存者的這條路，沒有絕對正確的答案及方向，也沒有標準模式，但有這本書做為前導，它將是一條正向、光明的指引與明燈。</div>
+ <h2 id="b2-view">性別觀點</h2>
+ <h3>發生性暴力，為何會出現淡化或否認的反應</h3>
+ <p>過去有一個朋友告訴我，他害怕看到任何關於性暴力的新聞，特別是當被害人是兒少族群時，不管是猥褻、性侵害或是性剝削，他就會跳過、完全不關注、把自己隔絕開來。但近幾年隨著重大案件陸續被揭露、性別意識的提升、被害人更勇於站出來揭露，加上3C工具深入生活的使用，即便他不看新聞，很可能在各社群平台也會不斷滑到相關資訊及言論。</p>
+ <p>直到某一天，他主動跟我談起童年遭遇性創傷的事件，他說本來以為可以掩蓋的很好，認為這些都是過去式，記憶中的事件都是零碎的片段，他也不再是童年那個無知弱小的孩子，但他不懂，為什麼這些人要大鳴大放，他被迫不斷提醒自己也是倖存者的這件事實，感到很複雜的情緒及不安，</p>
+ <p class="ask">他問「說出來，真的會比較好嗎？」。</p>
+ <p>遭遇性暴力的被害人常年都在與「羞恥」兩字征戰，先不用說別人對他的負向評價、感受、甚至標籤，光是內在深層糾纏的自責，能安然誠實的告訴自己，「你沒有錯，該檢討的不是你」，需要無數次的練習及自我對話。過往傳統守舊的信念中，視為「家醜」，對於被害人的檢討已深刻烙印，「別讓人知道，你曾遭遇過這種事，不然將來沒人要你，人家會用不同的眼光看你！」，那無形的枷鎖，不用開口就無所遁形，強烈感受到的羞恥、罪惡。</p>
+ <p>如同本書中「小有真」的遭遇，小有真只能配合的將記憶封存，這正是創傷解離的反應之一。自事件後所有大人的反應，都在解釋及告訴她這一切都不光明磊落，不但不值得一談，你還需要加倍努力，證明你是個夠好夠棒的人。直至大有真的出現，在挖掘真相的同時創傷反應再度被喚起，「否認、遺忘」從未真正終止傷害。對照小有真與大有真兩個不同家庭的態度及因應模式，可以理解選擇否認看似簡單的想法，但終究只能暫時逃離，未能協助復原。若是沉浸在迷思的漩渦中，往往帶給被害人更深的無力及自責，羞恥恐怕只會擴大，更難修復。</p>
+ <h3>關於解離</h3>
+ <p>Judith Herman在Trauma and Recovery: The Aftermath of Violence―From Domestic Abuse to Political Terror，中譯「創傷與復原」一書中是這樣闡述的：</p>
+ <div class="quote">「受創者所表現的心理症狀是：想引起別人注意到那難以啟齒的創傷祕密，又想極力掩藏它的存在。最明顯的例子是，受創者會交替出現麻木無感和創傷事件重現兩種不同症狀。」</div>
+ <p>或者，有時我們也會用「Freeze」來形容創傷及解離的症狀，身體或心臟像是被冰凍住、與外界隔絕，他不是沒有感覺、沒有反應，而是那龐大及複雜難解的情緒及壓力難以消化，使他的腦袋迴路凍結，致使他無法做出反應或符合其能力的反應。常有的症狀及反應像是本書中小有真的記憶封存、遺忘，以及他在像剝洋蔥般慢慢觸碰到核心時，察覺心裡及身體的陌生、難解反應。我在陪同性暴力倖存者經歷身心復原時也常會看見這些徵狀，特別是在司法程序開庭，例如司法人員在詢問證人事件細節時，倖存者可能會出現像是恍神的狀況，像是人在魂不在，人清醒的站在這裡，但無法清楚聽見司法人員的問題及回答。</p>
+ <p>也曾遇過青少女的當事人當場昏倒，致使一直無法完成出庭做證之狀。更有可能是在庭前或庭後，這些身心反應難以控制又捉摸不定，會影響著當事人的決定、反應及能力。又或者在製作筆錄時，對侵害的細節很片面或短促，但推敲至其它證據時又好像不是如此，對於自己記憶不清楚或講得不完整感到很沮喪及無能為力。解離反應可能會發生在遭受性暴力的當下，也可能發生在日後各種生活細節裡，只要有任何如氣味、聲音或是顏色等與當時的場景雷同，都有可能令倖存者突然憶起事件，而導致驚恐或麻木的創傷反應。種種反應都令其感到陌生及挫折，也影響著生活各事件的進展及人際關係界限。</p>
+ <div class="call">為了要降低這些影響帶來的困擾，服務社工及助人者會盡可能提前與倖存者開啟工作，包含尊重其步調提供資訊、說明，藉以建立關係及正向情感連結，期待在進入司法的前期即協助理解倖存者的創傷症狀，討論生活影響及因應方式等，伴隨連結如醫療或心理諮商等資源，以期倖存者能在較佳、較充足的準備狀態，朝向其期待的目標發展。</div>
+ <h3>讓羞恥轉向</h3>
+ <p>個人覺得本書最精彩處，就是看似一個事件、兩個當事人、兩個家庭不同的眼光及選擇，造就了不同的個性及不同生活脈絡的故事，但又像是在自我對話。大有真的人生並沒有比較順遂，她一樣面臨了青春期的情感萌芽，走入交往的經驗及歷程認識親密關係，卻在一定的信任下遭到評價、批判、離開、背叛，即便有友情及親情的陪伴，她一樣會有自我懷疑及害怕、退縮、傷心等反應，但因為已有堅強的底氣撐著，加上後續各種愛持續灌溉，她時時被提醒，錯及問題不在自己，該付出代價的是那些傷害她的人。即便人生旅途一樣會遇到各種風險逆境，各種自責、罪惡感仍會找上門，但不至於陷入低谷一敗塗地，因為陪伴者及眾人的信念很重要，大有真的故事讓我們明白，是時候讓羞恥轉向了。</p>
+ <p>這個現象更反應在近期快速擴張的「數位性暴力」、「成人性影像」事件中，影片的流傳會加速被害人的自毀檢討，最快被檢討的就是「為什麼會有這些影片？」、「你做了什麼？」、「你在想什麼？」、「你也會被騙！」、「別人會怎麼看我？」、「我應該要能阻止的！」，但有問題的都不是這些影片及內容，是那些未經同意散佈、公開、流傳，甚至拿來威脅的加害人，利用人性的隱私及脆弱，採取手段自私得利，模糊眾人看事件的眼光，我們應當不斷的提醒自己，真相不會只在表層，如何小心不成為性別暴力結構的推手，看懂什麼是犯罪行為，才是我們的責任。我們更應該理解、接納、賦權，基礎的傾聽、陪伴、支持，一再肯定的訴說：「這不是你的錯。」</p>
+ <div class="call">當這些私密的內容被曝光時，該檢討的絕不是被害人，而我們可以做什麼，讓羞恥轉向。</div>
+ <div class="think" id="b2-after"><h2>看完動動腦</h2>
+  <div class="q"><div class="num">1</div><div><p>生活中能跟你靠近，能分享各種喜怒哀樂、人生大事的人就是重要他人。大有真的重要他人有那些人，他們做了那些事或行動來支持大有真？</p></div></div>
+  <div class="q"><div class="num p">2</div><div><p>當我開始明白，性暴力事件中不該由被害人承擔錯誤，我可以選擇不再跟著質疑被害人，而是用行動去改變討論的方向，讓社會多一些理解及支持。當再下一次有相關新聞出現時，我可以如何行動，讓羞恥轉向，站在倖存者身邊？</p></div></div></div>
+ <p class="src">悅讀性平｜行政院性別平等處・Gender在這裡-性別視聽分享站</p>
+</section>
+
+<!-- ===== 書：做爸媽的一百種方式 ===== -->
+<style>
+.b3{--cr:#fdf5e4;--or3:#ee7a3c;--gr:#8fb97a;--st:#ffb24f;--dk3:#5a3a24}
+.b3 .bhead{background:var(--cr);color:var(--dk3);grid-template-columns:1fr 200px;border:1px solid #f1e2c4}
+.b3 .bhead h1{color:var(--or3);font-size:2.2em;line-height:1.15}
+.b3 .bhead .kick{color:var(--dk3);font-weight:700;margin:0}
+.b3 .bhead dt{color:var(--or3)}
+.b3 .bhead img{width:200px;justify-self:center}
+.b3 .chips a{color:var(--dk3);border-color:#f1dcc0}
+.b3 h2{color:var(--dk3)}
+.b3 h2::before{background:none;background-color:var(--st);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.b3 .lede{font-size:1.15em;font-weight:700;color:var(--or3);line-height:1.6}
+.b3 .five{display:grid;grid-template-columns:2.6em 1fr;gap:12px;margin:1.6em 0 .4em;align-items:center}
+.b3 .five .num{width:2.4em;height:2.4em;border-radius:50%;background:#fde3d2;color:var(--or3);display:grid;place-items:center;font-weight:700}
+.b3 .five h3{margin:0;font-size:1.15em}
+.b3 .quote{border-color:var(--gr);background:#eef6e8;color:#3d5a2c}
+.b3 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:1em 0}
+.b3 .stats div{background:#fff7ec;border:1px solid #f4dfc0;border-radius:14px;padding:.7em .8em}
+.b3 .stats b{display:block;font-size:1.5em;color:var(--or3);line-height:1.2}
+.b3 .stats span{font-size:.75em;color:var(--mute);line-height:1.4;display:block}
+.b3 .art{float:right;width:30%;max-width:220px;margin:0 0 .6em 1.2em}
+.b3 .call{background:#fde3d2;color:var(--dk3);font-weight:700}
+.b3 .think{background:var(--cr);color:var(--dk3);border:1px solid #f1e2c4}
+.b3 .think h2{color:var(--or3)}
+.b3 .think .q .num{background:var(--or3)}.b3 .think .q .num.p{background:var(--gr)}
+@media (max-width:620px){.b3 .stats{grid-template-columns:repeat(2,1fr)}.b3 .bhead img{width:150px}.b3 .art{float:none;display:block;margin:0 auto 1em}}
+</style>
+<section class="view book b3" data-view="book-100" hidden>
+ <div class="bhead"><div>
+  <p class="kick">《做爸媽的一百種方式》導讀</p>
+  <h1>育兒型態<br>百百款</h1>
+  <dl><dt>書名</dt><dd>做爸媽的一百種方式</dd><dt>作者</dt><dd>梁莉芳</dd><dt>出版社</dt><dd>大家出版</dd><dt>導讀</dt><dd>王兆慶（財團法人彭婉如文教基金會研究組組長／托育政策催生聯盟發言人／行政院性別平等會委員）</dd></dl>
+ </div><img src="img/b3-family.webp" alt="爸爸媽媽抱著孩子的插圖"></div>
+ <nav class="chips" aria-label="本書段落"><a href="#b3-intro">內容簡介</a><a href="#b3-view">性別觀點</a><a href="#b3-after">看完動動腦</a></nav>
+ <h2 id="b3-intro">內容簡介</h2>
+ <img class="art" src="img/b3-mom.webp" alt="媽媽抱著孩子的插圖">
+ <p class="lede">這是一本有關「育兒」的社會學作品。而且，它打算和主流育兒網紅、親職教養專家「作對」。<br>什麼是完美的爸媽？完美由誰來定義？難道做爸媽就只有一種方法嗎？</p>
+ <p>本書收集數篇真人故事，描繪爸媽在生、養、教孩子過程中背負的壓力。無論是孕產方式的指指點點、親餵母乳的指指點點、孩子成長曲線的指指點點、教育理念的指指點點。面對排山倒海而來的「指教」和「你應該」，爸媽有憂心、有不安、有挫折，但他們並非一味的全盤接受，而是選擇「現身」告訴大家：不要再指指點點了！請「看見」我們如何用自己的方式做爸媽！</p>
+ <p>本書運用社會學觀點，鳥瞰資本主義、性別文化、階級、科技等社會結構，並提醒我們——這些結構把當代親職樣板化了。生育、養育、教育，其實有更根本、更純粹的核心。如何貼近核心，放下教條式的指導，打從心底包容各種不同的親職實踐樣貌？是本書帶給讀者的功課。</p>
+ <h2 id="b3-view" style="clear:both">性別觀點</h2>
+ <p>本書從以下五個角度切入「做爸媽」的性別社會學議題：</p>
+ <div class="five"><div class="num">一</div><h3>焦慮的孕、產經驗</h3></div>
+ <p>在一般人的思維中，懷孕即是女人的事，不孕更是女人的事。每一次的胎兒健康檢測結果，都帶來一定程度的焦慮與道德困境。但我們能不能拋開傳統的束縛？拋開醫療科技的枷鎖？能不能讓孕、產，成為生命歷程之中，充滿正向經驗的一段日子？</p>
+ <div class="quote">作者吳嘉苓提醒：「男女不孕的比例相當，但傳統仍將生育視為女性的責任，在不孕的夫妻當中，女性較容易受到異樣眼光，甚至為了保住男性尊嚴，替丈夫背黑鍋。」</div>
+ <p>溫柔生產的徐書慧、選擇居家生產的官晨怡，則帶我們看見實際生產的人，不是等待被醫療介入的軀殼。回到以女性為主體的生產過程，可以感受生命的美好與力量。</p>
+ <div class="five"><div class="num">二</div><h3>育兒，是一場競賽嗎？</h3></div>
+ <p>專家學者、科學權威，把孩子的喝奶量、身高、體重，通通標準化了。於是，我們關心的焦點也扭曲了。母親與孩子成了餵與喝的客體，身體的感受與自主性消失不見。當孩子落於成長曲線之外，親職的焦慮就越來越深，媽媽的罪惡感也沒完沒了。</p>
+ <p>加上資本主義的商品化洗腦行銷，「給孩子最好的！」成了父母的絕對信仰。加上人氣部落客加持，做爸媽的腦波一弱，往往通通買單。但爸媽為什麼要擔心無法給孩子「最好的」？為什麼購物才能「證明」我跟別人一樣盡心盡力育兒？</p>
+ <p>再看看幼兒教育，全美語教學、華德福、蒙特梭利……幼教商品紛紛吶喊：「選我選我！」「你的孩子才會贏在起跑點！」然而，當教養成為競爭，輸、贏、勝、敗，不僅讓家長焦慮不堪，孩子也無法適性發展，最終雙雙承受成長的痛楚與壓力。</p>
+ <p>梁莉芳、諶淑婷等幾位作者的故事，帶讀者看破這些「育兒競賽」的迷障，並重新思考教養的初衷——陪伴相長、自由探索、成為自我。</p>
+ <div class="five"><div class="num">三</div><h3>母職與就業的兩難</h3></div>
+ <p>過去的世界很簡單，「男主外、女主內」，親職角色一分為二。照顧，就是女人的家務事。然而現在的世界不一樣了，多數女性不再只是家內無酬的照顧者，也是外出工作的養家者。可是當雙親都要就業，孩子「應該」交給誰照顧？誰「應該」主責找保母？誰「應該」主責經營保親關係？如果托育幫手找不到，誰「應該」離職回家照顧？</p>
+ <p>即使今日台灣，這些問題的答案幾乎仍然是媽媽。根據2017年行政院主計總處《人力資源調查》，育有六歲以下子女的女性勞動參與率67.13%，育有六歲以下子女的男性則為98.41%！唯有男性就業，幾乎不受親職所影響。</p>
+ <p>此外，詢問15-64歲「無就業意願」的人，為何不願意就業？女性有18.07%會回答「因為照顧家人」（包含照顧12歲以下子女），占其原因之最大宗。男性呢？僅有4.77%會回答同樣的答案。所以問題來了——現代女性想要、也需要工作，但她們仍被社會觀念殷切期待，妳「應該」來照顧幼兒！</p>
+ <div class="stats"><div><b>67.13%</b><span>育有六歲以下子女的女性勞動參與率</span></div><div><b>98.41%</b><span>育有六歲以下子女的男性勞動參與率</span></div><div><b>18.07%</b><span>無就業意願女性回答「因為照顧家人」</span></div><div><b>4.77%</b><span>無就業意願男性回答同樣答案</span></div></div>
+ <p>這一連串的「應該」難題，是魏靜慧、周雅淳等本書多位作者的關懷。事實上，這也是社會學家Arlie Hochschild在其經典名著《第二輪班：那些性別革命未完成的事》（The Second Shift: Working Parents and the Revolution at Home），所深刻的探討的現象。現代女性已紛紛進入經濟體系，但是社會、婚姻、職場、家庭，卻沒有產生相應的理解，也沒有提供相應的彈性。這是育兒的性別社會學分析不可忽略的主題。</p>
+ <div class="five"><div class="num">四</div><h3>父職的轉變</h3></div>
+ <img class="art" src="img/b3-dad.webp" alt="爸爸抱著女兒的插圖">
+ <p class="lede">婦幼、婦幼，<br>沒有人會想到父幼、父幼。</p>
+ <p>但是本書讓你「看見父職」。作者黃世澤現身說法，育兒歷程讓他體悟到截然不同的「價值思考邏輯」——不同於職場，照顧孩子讓他學會不再計算得失、不再期待等價交換。因為付出不是為了「成果」，純粹是為了當下的成長與陪伴。作者陳嘉新也有類似感受。他說，日復一日的育兒勞務之苦，就像是「薛西佛斯推石頭」。可是轉念一想，掙扎著上山的努力，已足以充實心靈。</p>
+ <p><b>男人，一樣可以體會育兒苦樂。把屎把尿的親密照顧，絕不是「女人比較細心」、「媽媽比較無私奉獻」的專利。</b></p>
+ <p>唐文慧也指出，台灣的「好爸爸」典範其實正在轉移。新聞報導開始出現這樣的故事：「台南市街頭出現一背著嬰兒替人修紗窗紗門的年輕男子……老婆忙於研究所學業，所以他當起超級奶爸，包辦餵奶、換尿布」。或者，網路上一張嘉義爸爸背兒子賣雞排的照片，底下的網友也紛紛盛讚：「這才是新一代好男人！」</p>
+ <p>不過美中不足的是，民眾往往認為，參與育兒的爸爸就是一位「好爸爸」，參與育兒的媽媽卻是天經地義、理所當然。真正理想的那一天，是無論爸爸、媽媽，都不再因為育兒、換尿布、餵奶，受人投以異樣的稱羨或嫌棄的眼光。而那一天的到來，仍需努力。</p>
+ <div class="five" style="clear:both"><div class="num">五</div><h3>國家角色在哪裡？</h3></div>
+ <p>本書最後一個分析角度，是拉高到國家層次說明，完善的生、養環境，兼顧工作與家庭的友善條件，國家制度其實都不能缺席。唯有讓「做爸媽」，不是個人有能力才可以做，而是身為公民，都有權利可以做！那才能構成一個友善育兒、友善家庭的共好社會。國家生育率，也才有可能隨之提高。</p>
+ <p>時代已經和過去不同。「沒有好的國，哪有好的家？」當代國家制度若遲遲不介入養育孩子的勞心與勞力，上述一切的焦慮、壓力、兩難、不適應，只會壓垮承擔照顧責任的人。尤其是女性。</p>
+ <p>閱讀到尾聲，讀者應該可以深刻體會，現代世界的養育工作已無法由「媽媽」一人獨自承擔，而需要集結眾人之力。而「眾人」的風貌，是多樣化的，是有族群、階層、性別等多重差異的。</p>
+ <img class="art" src="img/b3-walk.webp" alt="一家人牽手散步的背影插圖">
+ <p>本書甚至有少部分章節，觸及絕大多數人不熟悉、甚至害怕的同志家庭議題。聽到「做爸媽」，多數人會自然聯想到爸爸是生理男性、媽媽是生理女性。但正如行政院社會福利委員會2015年《家庭政策》綱領所分析的，現代家庭型態已然多元：</p>
+ <div class="quote">「各種新興的家庭型態，如單身家庭、單親家庭、繼親家庭、隔代教養家庭、跨國婚姻家庭、重組家庭、同居家庭及同性戀家庭等多元型態，都應學習接納並予以尊重。」</div>
+ <p>曾嬿融、藍佩嘉、洪惠芬等幾位作者的篇章，就觸及了這些「很不一樣」的家庭型態。</p>
+ <div class="call" style="clear:both">育兒型態百百款，我們需要更多的包容、體貼，支持「做爸媽的一百種方式」。</div>
+ <div class="think" id="b3-after"><h2>看完動動腦</h2>
+  <div class="q"><div class="num">1</div><div><p>網路上曾流傳「一句話惹怒媽媽」大賽。試想，媽媽為什麼被激怒？一句話之中，隱含了哪些想當然爾的偏見？這些惹怒媽媽的話，同樣也可以惹怒爸爸嗎？</p></div></div>
+  <div class="q"><div class="num p">2</div><div><p>「聰明的女人，會選擇回家帶孩子。」「媽媽永遠是孩子最佳的照顧者。」「回歸家庭，是值得的投資！」請試著運用本書的觀點，分析這些信念的起源，以及這些信念對現代青年父母的影響。</p></div></div>
+  <div class="q"><div class="num">3</div><div><p>請尋找一個國外的例子，分享該國不同於台灣的幼兒養育親職文化。並思考該國的例子，在性別意涵上與台灣有何異同。</p></div></div></div>
+ <p class="src">悅讀性平｜行政院性別平等處・Gender在這裡-性別視聽分享站</p>
+</section>
+
+<!-- ===== 上一節／下一節 ===== -->
+<style>
+#pn{max-width:820px;margin:34px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:var(--fs)}
+#pn a{display:block;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 16px;font-weight:700;line-height:1.4}
+#pn a small{display:block;color:var(--mute);font-weight:400;font-size:.75em}
+#pn a.nx{text-align:right;grid-column:2}
+#pn a:active{background:#f6efe5}
+</style>
+<nav id="pn" aria-label="上一節與下一節"></nav>
+</main>
+</div>
+</div>
+
+<!-- 返回信件 -->
+<style>
+#back{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:12;border:0;background:var(--ink);color:#fff;border-radius:99px;padding:12px 22px;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:48px}
+#back[hidden]{display:none}
+</style>
+<button id="back" hidden></button>
+<div id="ztip"></div>
+
+<!-- 圖片放大 -->
+<style>
+#lb{position:fixed;inset:0;z-index:40;background:rgba(18,14,10,.94);touch-action:none;overflow:hidden}
+#lb[hidden]{display:none}
+#lb img{position:absolute;left:50%;top:50%;max-width:96vw;max-height:90vh;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+#lb .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;cursor:pointer;z-index:2}
+#lb .gv{position:absolute;top:50%;margin-top:-40px;width:56px;height:80px;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:40px;cursor:pointer;z-index:2}#lb .gv[hidden]{display:none}#lb .pv{left:calc(env(safe-area-inset-left) + 10px)}#lb .nx{right:calc(env(safe-area-inset-right) + 10px)}
+#lb p{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#ddd;font-size:15px;margin:0;pointer-events:none}
+</style>
+<div id="lb" hidden role="dialog" aria-label="圖片放大檢視"><button class="x" aria-label="關閉">×</button><button class="gv pv" aria-label="上一張">‹</button><button class="gv nx" aria-label="下一張">›</button><img alt=""><p>兩指縮放・點兩下放大・拖曳移動</p></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const app=$('#app'), main=$('#main');
+const IDLE=180;
+
+/* ---------- 內容組裝 ---------- */
+$$('slot[data-t]').forEach(s=>s.replaceWith($('#'+s.dataset.t).content.cloneNode(true)));
+const KIDS=[['教育部忠孝大樓職場互助教保服務中心','臺北市中正區忠孝東路一段172號1 樓'],['教育部徐州大樓職場互助教保服務中心','臺北市中正區徐州路48-1號1樓'],['內政部移民署職場互助教保服務中心','臺北市中正區廣州街15號3樓'],['財政部關務署員工子女非營利幼兒園','臺北市大同區塔城街13號'],['財政部臺北國稅局職場互助教保服務中心','臺北市萬華區中華路一段2號2樓'],['臺灣銀行桃源大樓職場互助教保服務','臺北市中正區寶慶路35號2樓'],['交通部臺灣鐵路管理局臺北車站職場互助教保服務中心','臺北市中正區北平西路3號3樓(臺北車站3樓)'],['國立中正紀念堂管理處職場互助教保服務中心','臺北市中正區中山南路21號'],['環境部職場互助教保服務中心','臺北市中正區中華路1段83號3樓'],['內政部警政署職場互助教保服務中心','臺北市中正區忠孝東路一段7號'],['財政部國有財產署職場互助教保服務中心','臺北市中山區吉林路447巷8號1樓'],['臺北市中華電信仁愛職場互助教保服務中心','臺北市中正區仁愛路1段42號'],['臺北市中華電信大安職場互助教保服務中心','臺北市大安區信義路四段74巷8弄4號'],['臺北市中華電信北投職場互助教保服務中心','臺北市北投區光明路176號3、4樓'],['新北市中華電信江翠職場互助教保服務中心','新北市板橋區雙十路二段70巷2號'],['農業部職場互助教保服務中心','臺北市重慶南路二段16號'],['衛生福利部職場互助教保服務中心','臺北市南港區忠孝東路6段488號']];
+$('#kids').innerHTML=KIDS.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+/* ---------- 目錄 ---------- */
+const NET=['我的E政府-主題策展-安心懷孕及友善生養的措施與設施','本部員工協助方案共享區-孕婦相關資源','國民健康署-孕產兒關懷網站','國民健康署-健康九九-媽咪好孕館','與本部聯合之教保中心或非營利幼兒園清單','臺北市育兒資源暨培力中心','新北育兒資訊網','臺灣醫療健康諮商心理學會孕產心理諮詢','衛生福利部國民健康署爸爸孕產育兒衛教手冊','臺北市政府衛生局社區心理衛生中心「成為神隊友-新手爸爸快速通關攻略」','美麗佳人Marie Claire「新手爸爸必看！與寶寶建立良好親子關係的10＋個育兒錦囊妙計」','新手媽媽調適影片&新手爸爸育兒參與影片','衛生福利部心理健康司產後憂鬱症海報及憂鬱量表'];
+const TOC=[
+ {id:'home',t:'首頁'},
+ {id:'resources',t:'一、性平資源',c:[
+  {id:'space',t:'本部性平友善空間'},
+  {id:'parents',t:'給新手家長的資訊',c:[
+   {id:'mom-rights',t:'給媽媽的懷孕權益及資源'},{id:'mom-eap',t:'給新手媽媽的EAP資訊'},
+   {id:'dad-rights',t:'給爸爸的懷孕權益及資源'},{id:'dad-eap',t:'給新手爸爸的EAP資訊'},
+   {id:'net',t:'給新手家長的網路資源',c:NET.map((t,i)=>({id:'net-'+(i+1),t,anchor:1}))}]}]},
+ {id:'promo',t:'二、文宣推廣',c:[
+  {id:'lazy',t:'性別友善職場懶人包',c:['職場性別友善','工作生活平衡','人才招募與支持','具包容性的職場文化','組織結構與制度','社會影響力'].map((t,i)=>({id:'lazy-'+(i+1),t}))},
+  {id:'others',t:'其他機關共享資源'}]},
+ {id:'reading',t:'三、悅讀性平',c:[
+  {id:'book-mom',t:'我是媽媽，也是一位女性主義者'},{id:'book-youzhen',t:'有真與有真'},{id:'book-100',t:'做爸媽的一百種方式'}]}];
+const LZ=[8,8,6,8,8,8];
+N_lazy:{const host=document.querySelector('[data-view=group]');['職場性別友善','工作生活平衡','人才招募與支持','具包容性的職場文化','組織結構與制度','社會影響力'].forEach((t,k)=>{const sec=document.createElement('section');sec.className='view';sec.dataset.view='lazy-'+(k+1);sec.hidden=true;
+ sec.innerHTML=`<h1>${t}</h1><div class="lzlead">性別友善職場圖文懶人包・共 ${LZ[k]} 張，點圖片可全螢幕放大</div><div class="gal">${Array.from({length:LZ[k]},(_,i)=>`<figure><img src="img/lz${k+1}-${i+1}.webp" alt="${t} 圖卡 ${i+1}" data-zoom data-gal="lz${k+1}" loading="lazy" width="2000" height="1125"><figcaption>${i+1} / ${LZ[k]}</figcaption></figure>`).join('')}</div><p class="src">資料來源：行政院性別平等會</p>`;host.before(sec)})}
+const N={},ORDER=[];
+(function idx(list,par){for(const n of list){n.par=par;N[n.id]=n;if(!n.anchor)ORDER.push(n);if(n.c)idx(n.c,n)}})(TOC,null);
+const views=new Set($$('[data-view]').map(v=>v.dataset.view));
+const html=list=>'<ul>'+list.map(n=>`<li data-id="${n.id}"${n.c?'':''}><div class="row"><a href="#${n.id}">${n.t}${n.soon?'<span class="soon">製作中</span>':''}</a>${n.c?`<button class="tw" aria-label="展開或收合 ${n.t}"></button>`:''}</div>${n.c?html(n.c):''}</li>`).join('')+'</ul>';
+$('#toc').innerHTML=html(TOC);$('#toc>ul').className='top';
+$('#toc').addEventListener('click',e=>{
+ const tw=e.target.closest('.tw');if(tw){tw.closest('li').classList.toggle('open');return}
+ if(e.target.closest('a')&&isDrawer())setTimeout(()=>app.classList.remove('drawer'),120);
+});
+
+/* ---------- 目錄開關 ---------- */
+const isDrawer=()=>matchMedia('(orientation:portrait),(max-width:900px)').matches;
+$('#menu').onclick=()=>{if(isDrawer())app.classList.toggle('drawer');else app.classList.toggle('closed');syncMenu()};
+$('#scrim').onclick=()=>{app.classList.remove('drawer');syncMenu()};
+const syncMenu=()=>$('#menu').setAttribute('aria-expanded',isDrawer()?app.classList.contains('drawer'):!app.classList.contains('closed'));
+
+/* ---------- 文字大小 ---------- */
+let fs=100;try{fs=+localStorage.getItem('fs')||100}catch(e){}
+const tip=t=>{const z=$('#ztip');z.textContent=t;z.classList.add('on');clearTimeout(tip.t);tip.t=setTimeout(()=>z.classList.remove('on'),700)};
+function setFs(v,show){fs=Math.max(80,Math.min(160,Math.round(v)));document.documentElement.style.setProperty('--fs',18*fs/100+'px');$('#zv').textContent=fs+'%';try{localStorage.setItem('fs',fs)}catch(e){}if(show)tip('文字 '+fs+'%')}
+setFs(fs);
+$('#zp').onclick=()=>setFs(fs+10,1);$('#zm').onclick=()=>setFs(fs-10,1);
+const pts=new Map();let pinch0=null;
+main.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),f:fs}}});
+main.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pinch0&&pts.size===2){const[a,b]=[...pts.values()];setFs(pinch0.f*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0.d,1)}});
+['pointerup','pointercancel'].forEach(t=>main.addEventListener(t,e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null}));
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* ---------- 路由 ---------- */
+let curView=null,ret=null,flashT;
+function viewOf(id){
+ if(views.has(id))return id;
+ const el=document.getElementById(id);const v=el&&el.closest('[data-view]');if(v)return v.dataset.view;
+ if(N[id]&&N[id].c)return 'group';
+ if(N[id])return 'soon';
+ return 'home';
+}
+function route(){
+ let id=location.hash.slice(1)||'home';
+ const v=viewOf(id);const node=N[id]||N[v]||N.home;
+ $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+ if(v==='group')$('[data-view=group]').innerHTML=`<h1>${node.t}</h1><div class="cards">${node.c.map(c=>`<a href="#${c.id}">${c.t}${c.c?`<span>${c.c.length} 個項目</span>`:''}${c.soon?'<span>製作中</span>':''}</a>`).join('')}</div>`;
+ if(v==='soon')$('#soonT').textContent=node.t;
+ // 目錄狀態
+ $$('#toc .row.on').forEach(r=>r.classList.remove('on'));
+ const li=$(`#toc li[data-id="${node.id}"]`);
+ if(li){li.querySelector('.row').classList.add('on');for(let p=li.parentElement.closest('li');p;p=p.parentElement.closest('li'))p.classList.add('open');if(li.querySelector('ul')&&!node.anchor)li.classList.add('open');li.querySelector('.row').scrollIntoView({block:'nearest'})}
+ // 麵包屑
+ const path=[];for(let n=node;n;n=n.par)path.unshift(n.t);
+ $('#crumb').innerHTML=path.map((t,i)=>i===path.length-1?`<b>${t}</b>`:t).join(' › ');
+ // 上一節／下一節
+ const base=N[v]&&!N[v].anchor?N[v]:node.anchor?node.par:node;const i=ORDER.indexOf(base);
+ const pv=ORDER[i-1],nx=ORDER[i+1];
+ $('#pn').innerHTML=(v==='home'?'':(pv?`<a href="#${pv.id}"><small>上一節</small>${pv.t}</a>`:'')+(nx?`<a class="nx" href="#${nx.id}"><small>下一節</small>${nx.t}</a>`:''));
+ // 捲動
+ const el=document.getElementById(id);
+ if(ret&&ret.restore){main.scrollTop=ret.top;ret=null;$('#back').hidden=true}
+ else if(el&&!el.matches('[data-view]')&&v!=='home'){
+  requestAnimationFrame(()=>{el.scrollIntoView({block:'start'});$$('.flash').forEach(x=>x.classList.remove('flash'));const box=el.closest('.res,.vid')||el;box.classList.add('flash');clearTimeout(flashT);flashT=setTimeout(()=>box.classList.remove('flash'),2200)})
+ } else if(v!==curView||!el)main.scrollTop=0;
+ if(id==='guide')requestAnimationFrame(()=>$('#guide').scrollIntoView({behavior:'smooth',block:'start'}));
+ if(ret&&ret.from!==v){$('#back').hidden=false}else if(!ret)$('#back').hidden=true;
+ curView=v;
+}
+// 從信件點連結：記住位置，顯示「返回」
+main.addEventListener('click',e=>{
+ const a=e.target.closest('a.go');if(!a)return;
+ ret={hash:location.hash||'#home',top:main.scrollTop,from:curView,title:N[curView].t};
+ $('#back').textContent='← 回到〈'+ret.title+'〉';
+});
+$('#back').onclick=()=>{if(!ret)return;ret.restore=1;location.hash=ret.hash};
+addEventListener('hashchange',()=>{if(ret&&!ret.restore&&!location.hash.startsWith('#net')&&location.hash!==ret.hash){ret=null;$('#back').hidden=true}route()});
+
+/* ---------- 孕期歷程分頁 ---------- */
+$$('.stages button').forEach(b=>b.onclick=()=>{$$('.stages button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.stage [data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.s)});
+
+/* ---------- 圖片放大與縮放 ---------- */
+const lb=$('#lb'),li=lb.querySelector('img');let S={s:1,x:0,y:0},base={};
+function apply(){li.style.transform=`translate(${S.x}px,${S.y}px) scale(${S.s})`}
+function openLB(src,alt){li.src=src;li.alt=alt||'';lb.hidden=false;li.onload=()=>{const r=Math.min(innerWidth*.96/li.naturalWidth,innerHeight*.9/li.naturalHeight,1.6);li.style.maxWidth='none';li.style.maxHeight='none';li.style.width=li.naturalWidth*r+'px';li.style.left=li.style.top='0';S={s:1,x:(innerWidth-li.naturalWidth*r)/2,y:(innerHeight-li.naturalHeight*r)/2};base={...S};apply()};if(li.complete)li.onload()}
+let gal=[],gi=0;
+function showGal(){$('#lb .pv').hidden=gi<=0;$('#lb .nx').hidden=gi>=gal.length-1;const im=gal[gi];openLB(im.currentSrc||im.src,im.alt)}
+main.addEventListener('click',e=>{const im=e.target.closest('img[data-zoom]');if(!im)return;gal=im.dataset.gal?$$(`img[data-gal="${im.dataset.gal}"]`):[im];gi=gal.indexOf(im);showGal()});
+$('#lb .pv').onclick=()=>{if(gi>0){gi--;showGal()}};$('#lb .nx').onclick=()=>{if(gi<gal.length-1){gi++;showGal()}};
+lb.querySelector('.x').onclick=()=>{lb.hidden=true;li.src=''};
+const P=new Map();let g=null,lastTap=0;
+lb.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;lb.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);g=null;
+ const now=Date.now();if(P.size===1&&now-lastTap<300){zoomAt(e.clientX,e.clientY,S.s>1.2?base.s/S.s:2.5);lastTap=0}else lastTap=now});
+lb.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const prev=[...P.values()];P.set(e.pointerId,[e.clientX,e.clientY]);const cur=[...P.values()];
+ if(cur.length===1){S.x+=cur[0][0]-prev[0][0];S.y+=cur[0][1]-prev[0][1];apply()}
+ else if(cur.length>=2){const d0=Math.hypot(prev[0][0]-prev[1][0],prev[0][1]-prev[1][1]),d1=Math.hypot(cur[0][0]-cur[1][0],cur[0][1]-cur[1][1]);const mx=(cur[0][0]+cur[1][0])/2,my=(cur[0][1]+cur[1][1])/2,px=(prev[0][0]+prev[1][0])/2,py=(prev[0][1]+prev[1][1])/2;S.x+=mx-px;S.y+=my-py;zoomAt(mx,my,d1/d0)}});
+['pointerup','pointercancel'].forEach(t=>lb.addEventListener(t,e=>{P.delete(e.pointerId);if(S.s<1){S={...base};apply()}}));
+lb.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15)},{passive:false});
+function zoomAt(cx,cy,k){const ns=Math.max(.8,Math.min(6,S.s*k));k=ns/S.s;S.x=cx-(cx-S.x)*k;S.y=cy-(cy-S.y)*k;S.s=ns;apply()}
+addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')lb.querySelector('.x').click();if(e.key==='ArrowRight')$('#lb .nx').click();if(e.key==='ArrowLeft')$('#lb .pv').click()});
+
+/* ---------- 閒置回首頁 ---------- */
+let it;const poke=()=>{clearTimeout(it);it=setTimeout(()=>{lb.hidden=true;app.classList.remove('drawer');ret=null;if((location.hash||'#home')!=='#home')location.hash='home';else main.scrollTop=0},IDLE*1000)};
+['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,poke,{capture:true,passive:true}));poke();
+
+route();syncMenu();
+}
+</script>
+<div id="otoast" style="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#1f6f43;color:#fff;font-size:15px;padding:10px 18px;border-radius:10px;z-index:50;opacity:0;transition:opacity .4s;pointer-events:none">已下載完成，沒有網路也能使用</div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>caches.keys()).then(async k=>{
+ const v=k.find(x=>x.startsWith('gfc-'));if(!v)return;const n=(await (await caches.open(v)).keys()).length;let seen=null;try{seen=localStorage.getItem('offline')}catch(e){}
+ if(n>=80&&seen!==v){const t=document.getElementById('otoast');t.style.opacity=1;setTimeout(()=>t.style.opacity=0,4000);try{localStorage.setItem('offline',v)}catch(e){}}}).catch(()=>{})}
+</script>
+</body></html>
