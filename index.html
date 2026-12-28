@@ -18,10 +18,16 @@ button{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:3px solid #1a6dff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script>
+window.__err=[];
+function __showErr(m){try{__err.push(m);var b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#b00020;color:#fff;font:14px/1.5 sans-serif;padding:12px 14px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(b)}b.textContent='程式錯誤（請截圖給 Claude）：\n'+__err.join('\n')+'\n'+navigator.userAgent}catch(e){}}
+window.addEventListener('error',function(e){__showErr((e.message||e)+' @'+(e.lineno||'')+':'+(e.colno||''))});
+window.addEventListener('unhandledrejection',function(e){__showErr('Promise: '+(e.reason&&e.reason.message||e.reason))});
+</script>
+</head><body>
 
 <style>
-#app{position:fixed;inset:0;display:grid;grid-template-columns:var(--sw) 1fr;transition:grid-template-columns .25s ease}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;grid-template-columns:var(--sw) 1fr;transition:grid-template-columns .25s ease}
 #app.closed{grid-template-columns:0 1fr}
 #side{background:var(--side);border-right:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)}
 #side .brand{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;font-weight:700;font-size:19px;color:var(--accent);white-space:nowrap}
@@ -37,7 +43,7 @@ a{color:inherit}
 #toc a:active{background:rgba(196,98,62,.1)}
 #toc .top>li>.row a{font-weight:700;font-size:16.5px}
 #toc .tw{width:40px;flex:none;border:0;background:none;cursor:pointer;color:var(--mute);font-size:13px;border-radius:10px}
-#toc .tw::before{content:"▶";display:inline-block;transition:transform .2s}
+#toc .tw::before{content:"\25B6\FE0E";display:inline-block;transition:transform .2s}
 #toc li.open>.row .tw::before{transform:rotate(90deg)}
 #toc li:not(.open)>ul{display:none}
 #toc .soon{font-size:12px;color:var(--mute);background:#e9e0d3;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:400;white-space:nowrap}
@@ -46,7 +52,7 @@ a{color:inherit}
  #app,#app.closed{grid-template-columns:0 1fr}
  #side{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(var(--sw),86vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:4px 0 30px rgba(0,0,0,.18)}
  #app.drawer #side{transform:none}
- #app.drawer #scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(30,20,10,.35)}
+ #app.drawer #scrim{display:block;position:fixed;top:0;right:0;bottom:0;left:0;z-index:15;background:rgba(30,20,10,.35)}
  #toc{width:auto}
 }
 </style>
@@ -101,7 +107,7 @@ a{color:inherit}
 .guide p{color:#b9b9bd;font-size:.8em;margin-top:1.4em}
 @media (orientation:portrait),(max-width:900px){.home{grid-template-columns:1fr}.cover{max-width:620px;margin:0 auto;width:100%}}
 </style>
-<section class="view home" data-view="home" hidden>
+<section class="view home" data-view="home">
  <div class="cover"><img src="img/cover.webp" alt="性別友善角落：閱讀（性平文宣與書籍）、留言（我想說…心情記事本）、發呆（沙發坐坐）" width="1300" height="1839"><a href="#guide" aria-label="開始瀏覽"></a></div>
  <div class="guide" id="guide">
   <small>資源導覽</small>
@@ -129,7 +135,7 @@ a{color:inherit}
 <style>
 .spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:1em}
 .spaces figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.spaces img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in}
+.spaces img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in}
 .spaces figcaption{padding:12px 16px 14px}
 .spaces b{display:block;font-size:1.1em}
 .spaces span{color:var(--mute);font-size:.9em}
@@ -242,7 +248,7 @@ a.go:active{background:var(--pinkbg)}
 .res.flash{border-color:var(--gold);box-shadow:0 0 0 4px rgba(240,194,59,.45)}
 .res h2{margin:0 0 .6em;font-size:1.15em;display:flex;gap:.6em;align-items:baseline}
 .res h2 .n{flex:none;font-size:.8em;background:var(--gold);color:#3a2c00;border-radius:8px;padding:.05em .5em}
-.qr{display:block;width:min(240px,62%);aspect-ratio:1;image-rendering:pixelated;margin:6px auto 2px;border:10px solid #fff;outline:1px solid var(--line);border-radius:6px}
+.qr{display:block;width:min(240px,62%);height:auto;aspect-ratio:1;image-rendering:pixelated;margin:6px auto 2px;border:10px solid #fff;outline:1px solid var(--line);border-radius:6px}
 .vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .vids h3{margin:.2em 0 .4em;color:var(--pink)}
 .vid{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center;border-top:1px dashed var(--line);padding:10px 0;scroll-margin-top:16px;border-radius:10px}
@@ -565,7 +571,7 @@ td:first-child{text-align:right;width:3em;color:var(--mute)}
 
 <!-- 圖片放大 -->
 <style>
-#lb{position:fixed;inset:0;z-index:40;background:rgba(18,14,10,.94);touch-action:none;overflow:hidden}
+#lb{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:rgba(18,14,10,.94);touch-action:none;overflow:hidden}
 #lb[hidden]{display:none}
 #lb img{position:absolute;left:50%;top:50%;max-width:96vw;max-height:90vh;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
 #lb .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;cursor:pointer;z-index:2}
@@ -703,7 +709,8 @@ addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')lb.queryS
 let it;const poke=()=>{clearTimeout(it);it=setTimeout(()=>{lb.hidden=true;app.classList.remove('drawer');ret=null;if((location.hash||'#home')!=='#home')location.hash='home';else main.scrollTop=0},IDLE*1000)};
 ['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,poke,{capture:true,passive:true}));poke();
 
-route();syncMenu();
+try{route()}catch(e){__showErr('route: '+e.message)}
+try{syncMenu()}catch(e){}
 }
 </script>
 <div id="otoast" style="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#1f6f43;color:#fff;font-size:15px;padding:10px 18px;border-radius:10px;z-index:50;opacity:0;transition:opacity .4s;pointer-events:none">已下載完成，沒有網路也能使用</div>
