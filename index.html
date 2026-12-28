@@ -93,7 +93,14 @@ window.addEventListener('unhandledrejection',function(e){__showErr('Promise: '+(
 
 <!-- ===== 首頁 ===== -->
 <style>
-.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;max-width:1000px}
+.homebox{width:620px;max-width:100%;margin:0 auto}
+@media (orientation:landscape){.homebox{width:calc((100vh - 250px) * 0.707);min-width:320px}}
+.enterrow{text-align:right;margin-top:18px}
+.enter{display:inline-flex;align-items:center;gap:14px;text-decoration:none;background:#2b2c2f;color:#fff;border-radius:16px;padding:16px 22px 16px 26px;font-weight:700;font-size:1.15em;position:relative;overflow:hidden;box-shadow:0 8px 22px rgba(40,30,20,.22);min-height:56px}
+.enter::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--gold)}
+.enter b{color:var(--gold);font-size:1.3em;line-height:1}
+.enter:active{background:#45464a}
+.guidev .guide{max-width:640px;margin:0 auto}
 .cover{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(90,60,30,.18);background:#f5e6d3}
 .cover img{display:block;width:100%;height:auto}
 .cover a{position:absolute;left:84%;top:90%;width:13%;height:8.5%;border-radius:8px}
@@ -105,13 +112,18 @@ window.addEventListener('unhandledrejection',function(e){__showErr('Promise: '+(
 .guide a span{font-size:.75em;font-weight:400;color:#cfcfd2}
 .guide a:active{background:#5a5b5f}
 .guide p{color:#b9b9bd;font-size:.8em;margin-top:1.4em}
-@media (orientation:portrait),(max-width:900px){.home{grid-template-columns:1fr}.cover{max-width:620px;margin:0 auto;width:100%}}
 </style>
 <section class="view home" data-view="home">
- <div class="cover"><img src="img/cover.webp" alt="性別友善角落：閱讀（性平文宣與書籍）、留言（我想說…心情記事本）、發呆（沙發坐坐）" width="1300" height="1839"><a href="#guide" aria-label="開始瀏覽"></a></div>
- <div class="guide" id="guide">
-  <small>資源導覽</small>
-  <h1>性別友善角落</h1>
+ <div class="homebox">
+  <div class="cover"><img src="img/cover.webp" alt="性別友善角落：閱讀（性平文宣與書籍）、留言（我想說…心情記事本）、發呆（沙發坐坐）" width="1300" height="1839"><a href="#guide" aria-label="開始瀏覽"></a></div>
+  <div class="enterrow"><a class="enter" href="#guide">進入資源導覽<b>→</b></a></div>
+ </div>
+</section>
+
+<section class="view guidev" data-view="guide" hidden>
+ <div class="guide">
+  <small>性別友善角落</small>
+  <h1>資源導覽</h1>
   <a href="#resources">性平資源<span>友善空間・新手家長</span></a>
   <a href="#promo">文宣推廣<span>職場懶人包・共享資源</span></a>
   <a href="#reading">悅讀性平<span>三本好書導讀</span></a>
@@ -596,6 +608,7 @@ $('#kids').innerHTML=KIDS.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r
 const NET=['我的E政府-主題策展-安心懷孕及友善生養的措施與設施','本部員工協助方案共享區-孕婦相關資源','國民健康署-孕產兒關懷網站','國民健康署-健康九九-媽咪好孕館','與本部聯合之教保中心或非營利幼兒園清單','臺北市育兒資源暨培力中心','新北育兒資訊網','臺灣醫療健康諮商心理學會孕產心理諮詢','衛生福利部國民健康署爸爸孕產育兒衛教手冊','臺北市政府衛生局社區心理衛生中心「成為神隊友-新手爸爸快速通關攻略」','美麗佳人Marie Claire「新手爸爸必看！與寶寶建立良好親子關係的10＋個育兒錦囊妙計」','新手媽媽調適影片&新手爸爸育兒參與影片','衛生福利部心理健康司產後憂鬱症海報及憂鬱量表'];
 const TOC=[
  {id:'home',t:'首頁'},
+ {id:'guide',t:'資源導覽'},
  {id:'resources',t:'一、性平資源',c:[
   {id:'space',t:'本部性平友善空間'},
   {id:'parents',t:'給新手家長的資訊',c:[
@@ -662,7 +675,7 @@ function route(){
  $('#crumb').innerHTML=path.map((t,i)=>i===path.length-1?`<b>${t}</b>`:t).join(' › ');
  // 上一節／下一節
  const base=N[v]&&!N[v].anchor?N[v]:node.anchor?node.par:node;const i=ORDER.indexOf(base);
- const pv=ORDER[i-1],nx=ORDER[i+1];
+ const pv=ORDER[i-1],nx=v==='guide'?null:ORDER[i+1];
  $('#pn').innerHTML=(v==='home'?'':(pv?`<a href="#${pv.id}"><small>上一節</small>${pv.t}</a>`:'')+(nx?`<a class="nx" href="#${nx.id}"><small>下一節</small>${nx.t}</a>`:''));
  // 捲動
  const el=document.getElementById(id);
@@ -670,7 +683,6 @@ function route(){
  else if(el&&!el.matches('[data-view]')&&v!=='home'){
   requestAnimationFrame(()=>{el.scrollIntoView({block:'start'});$$('.flash').forEach(x=>x.classList.remove('flash'));const box=el.closest('.res,.vid')||el;box.classList.add('flash');clearTimeout(flashT);flashT=setTimeout(()=>box.classList.remove('flash'),2200)})
  } else if(v!==curView||!el)main.scrollTop=0;
- if(id==='guide')requestAnimationFrame(()=>$('#guide').scrollIntoView({behavior:'smooth',block:'start'}));
  if(ret&&ret.from!==v){$('#back').hidden=false}else if(!ret)$('#back').hidden=true;
  curView=v;
 }
